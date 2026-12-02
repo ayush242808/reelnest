@@ -5,7 +5,8 @@ import copy, re
 from urllib.parse import parse_qs
 def anime(i, name):
     t = copy.deepcopy(TV); t.update(id=i, name=name, original_name=name, original_language="ja", genres=[{"id": 16, "name": "Animation"}]); return t
-SHOWS = {1429: anime(1429, "Attack on Titan"), 2000: anime(2000, "Two Seasons Show"), 3000: anime(3000, "Unlinked Anime"), 4000: anime(4000, "Secret Show"), 5000: anime(5000, "Unlinked Anime"), 6000: anime(6000, "Season Saga")}
+SHOWS = {1429: anime(1429, "Attack on Titan"), 2000: anime(2000, "Two Seasons Show"), 3000: anime(3000, "Unlinked Anime"), 4000: anime(4000, "Secret Show"), 5000: anime(5000, "Unlinked Anime"), 6000: anime(6000, "Season Saga"), 7000: anime(7000, "Spy Show")}
+SHOWS[7000].update(original_name="スパイ", first_air_date="2022-04-09")
 SHOWS[6000]["first_air_date"] = "2020-04-03"
 SHOWS[3000]["first_air_date"] = "2020-04-03"; SHOWS[4000].update(original_name="ナイショ", first_air_date="2021-01-10"); SHOWS[5000]["first_air_date"] = "2019-01-01"
 WD = {"P4983:6000": ["777", "778"], "P4983:1429": ["16498"], "P4983:2000": ["111", "222"], "P4983:3000": []}
@@ -15,6 +16,7 @@ MALD = {"16498": {"id": 16498, "title": "Shingeki no Kyojin", "mean": 8.55, "num
         "333": {"id": 333, "title": "Unlinked Anime", "mean": 7.1, "media_type": "tv", "num_episodes": 13, "related_anime": []},
         "777": {"id": 777, "title": "Season Saga", "mean": 8.1, "num_scoring_users": 90000, "media_type": "tv", "start_season": {"year": 2020}, "num_episodes": 12, "related_anime": []},
         "778": {"id": 778, "title": "Season Saga 2nd Season", "mean": 8.4, "num_scoring_users": 60000, "media_type": "tv", "start_season": {"year": 2021}, "num_episodes": 12, "related_anime": []},
+        "881": {"id": 881, "title": "Spy Show", "mean": 8.5, "num_scoring_users": 900000, "media_type": "tv", "related_anime": []},
         "555": {"id": 555, "title": "Naisho", "mean": 6.8, "num_scoring_users": 40000, "media_type": "tv", "num_episodes": 12, "related_anime": []}}
 MODE = {"mal": "unconfigured", "wd": "ok"}
 LOG = []
@@ -37,6 +39,8 @@ def h(route):
         m = re.search(r"/mal/anime/(\d+)$", u.path)
         if m: return J(MALD[m.group(1)]) if m.group(1) in MALD else J({"error": "not found"}, 404)
         return J({"data": [{"node": {"id": 333, "title": "Unlinked Anime", "media_type": "tv", "start_season": {"year": 2020}, "num_episodes": 13}}, {"node": {"id": 444, "title": "Unlinked Anime Movie", "media_type": "movie"}},
+                  {"node": {"id": 881, "title": "Spy Show", "alternative_titles": {"ja": "スパイ"}, "media_type": "tv", "start_season": {"year": 2022}}},
+                  {"node": {"id": 882, "title": "Spy Show Part 2", "alternative_titles": {"ja": "スパイ"}, "media_type": "tv", "start_season": {"year": 2022}}},
                   {"node": {"id": 555, "title": "Naisho", "alternative_titles": {"en": "Hush", "ja": "ナイショ", "synonyms": []}, "media_type": "tv", "start_season": {"year": 2021}}}]})
     p = u.path.replace("/3/", "/").lstrip("/"); m = re.match(r"tv/(\d+)$", p)
     if m and int(m.group(1)) in SHOWS: return J(SHOWS[int(m.group(1))])
@@ -76,6 +80,8 @@ with sync_playwright() as p:
         # no ID link: exact name + start year + type
         open_tv(pg, 4000); pg.wait_for_timeout(1500); t = mal(pg)
         check(f"[{size}] M4 no Wikidata link: matched through the Japanese title + same year", "MAL 6.80" in t and "matched by name and start year" in t and "Change match" in t, t[:300])
+        open_tv(pg, 7000); pg.wait_for_timeout(1500); t = mal(pg)
+        check(f"[{size}] M4 Part 1 and Part 2 share a Japanese title: the one named exactly like the show wins", "MAL 8.50" in t and "matched by name" in t, t[:300])
         open_tv(pg, 5000); pg.wait_for_timeout(1500); t = mal(pg)
         check(f"[{size}] M4 same name but different start year: not matched, asks you", "No confirmed MyAnimeList match" in t and "MAL 7.1" not in t, t[:300])
         open_tv(pg, 3000); pg.wait_for_timeout(1500); t = mal(pg)
