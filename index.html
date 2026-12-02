@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ywBA2QnjdBUofdEtKicfGwhg83RyjrBKDoYllppWyVE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WN6m+bjxt3C0dTawIpZGPhvHnhl8E3ewm3whdrZfaWE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,7 +563,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=37"></script>
+<script src="config.js?v=38"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -603,7 +603,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 37; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 38; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -1651,7 +1651,9 @@ function libScores(x) {
 }
 function libItems(list, line2, line3) {
   const tm = list.filter((x) => /^tmdb:/.test(x.w.id)).map((x) => x.w.id);
-  Ratings.queue(tm); MalScores.queue(list.filter((x) => x.w.isAnime && /^tmdb:/.test(x.w.id)).map((x) => x.w.id));
+  const an = list.filter((x) => x.w.isAnime && /^tmdb:/.test(x.w.id));
+  an.forEach((x) => MalScores.hint(x.w.id, [x.w.title, x.w.originalTitle, ...(x.w.altTitles || [])], x.w.year));
+  Ratings.queue(tm); MalScores.queue(an.map((x) => x.w.id));
   const star = (x) => (x.st.rating ? `<span class="lib-star num" aria-label="Your rating ${x.st.rating} out of 10">★ ${x.st.rating}</span>` : "");
   if (S.settings.grid) return `<div class="grid lib-grid">${list.map((x) => {
     const b = libBadge(x), pr = libProgress(x);
@@ -1900,8 +1902,38 @@ const Ratings = {
 /** MyAnimeList scores for anime, used in the verdict and shown on their own with the vote count.
  *  The TMDB → MAL link comes from Wikidata (batched, one query per screen); only a single confirmed link is used, or the
  *  entry you picked yourself. MAL data stays in memory for this session only, as the MAL API agreement requires. */
+const malNorm = (x) => String(x || "").normalize("NFKC").toLowerCase().replace(/\((tv|ova|ona|movie|\d{4})\)/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const MalScores = {
   ids: new Map(), data: new Map(), busy: new Set(), q: new Set(), off: false,
+  hints: new Map(), how: new Map(), why: new Map(), named: new Map(), rejected: new Set(),
+  /** Names and year for the name fallback (used only when Wikidata has no MyAnimeList link at all). */
+  hint(key, names, year) {
+    const list = [...new Set(names.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim()))].slice(0, 3);
+    if (list.length && year) this.hints.set(key, { names: list, year });
+  },
+  reject(key) { this.rejected.add(key); this.ids.set(key, null); this.how.delete(key); },
+  /** No ID link: search MAL under each name and accept only one entry whose name matches exactly, with the same start
+   *  year and type (TV/ONA for series, movie for films). Anything less certain is left for you to choose. */
+  async byName(k) {
+    const h = this.hints.get(k), sig = h && h.names.join("|");
+    if (!h || this.named.get(k) === sig || this.rejected.has(k) || this.off) return false;
+    this.named.set(k, sig);
+    const kind = k.split(":")[1], want = new Set(h.names.map(malNorm).filter(Boolean)), hits = new Map();
+    for (const n of h.names) {
+      if (n.length < 3) continue;
+      let j; try { j = await MAL.api("anime?q=" + encodeURIComponent(n.slice(0, 64))); } catch (e) { if (e && (e.code === "malcfg" || e.code === "malauth")) this.off = true; return false; }
+      for (const { node } of j.data || []) {
+        const alt = node.alternative_titles || {};
+        const typeOk = kind === "movie" ? node.media_type === "movie" : ["tv", "ona"].includes(node.media_type);
+        const yearOk = node.start_season && node.start_season.year === h.year;
+        const nameOk = [node.title, alt.en, alt.ja, ...(alt.synonyms || [])].some((x) => x && want.has(malNorm(x)));
+        if (typeOk && yearOk && nameOk) hits.set(String(node.id), node);
+      }
+    }
+    if (hits.size !== 1) return false;
+    this.ids.set(k, [...hits.keys()][0]); this.how.set(k, "name");
+    return true;
+  },
   idFor(key) { return MAL.pick(key) || this.ids.get(key); },
   /** undefined = not known yet, null = no MAL score, else { mean, users, id } */
   of(key) { if (!MAL.base()) return null; const id = this.idFor(key); if (id === undefined) return this.off ? null : undefined; if (id === null) return null; return this.data.has(id) ? this.data.get(id) : this.off ? null : undefined; },
@@ -1923,11 +1955,14 @@ const MalScores = {
         if (!res.ok) throw 0;
         const found = {};
         for (const b of (await res.json()).results.bindings) if (/^\d{1,7}$/.test(b.mal.value)) (found[b.t.value] = found[b.t.value] || new Set()).add(b.mal.value);
-        ks.forEach((k) => { const f = found[k.split(":")[2]]; this.ids.set(k, f && f.size === 1 ? [...f][0] : null); }); // several entries: ask on the title page, never guess
+        ks.forEach((k) => { const f = found[k.split(":")[2]]; this.ids.set(k, f && f.size === 1 ? [...f][0] : null); this.why.set(k, !f ? "none" : f.size > 1 ? "multi" : "ok"); }); // several entries: ask on the title page, never guess
         changed = true;
       } catch { ks.forEach((k) => this.ids.set(k, null)); changed = true; } // Wikidata unreachable: no MAL score this session
       finally { ks.forEach((k) => this.busy.delete(k)); }
     }
+    // Wikidata has no link at all: try the names (two titles at a time, gently)
+    const noLink = keys.filter((k) => this.ids.get(k) === null && this.why.get(k) === "none" && !MAL.pick(k) && this.hints.has(k) && this.named.get(k) !== this.hints.get(k).names.join("|"));
+    for (let n = 0; n < noLink.length; n += 2) { await Promise.all(noLink.slice(n, n + 2).map((k) => this.byName(k))); changed = true; }
     const mids = [...new Set(keys.map((k) => this.idFor(k)).filter((id) => id && !this.data.has(id) && !this.busy.has("m" + id)))];
     let i = 0;
     const worker = async () => {
@@ -1963,7 +1998,7 @@ function verdictOf(it) {
 }
 function malLine(it) {
   if (!it.anime) return "";
-  MalScores.queue([it.key]);
+  MalScores.hint(it.key, [it.title, it.originalTitle], it.year); MalScores.queue([it.key]);
   const m = MalScores.of(it.key);
   return m && m.users ? `<span class="mal-score num" title="MyAnimeList score (third-party)">MAL ${m.mean.toFixed(2)} <span class="muted">· ${fmtVotes(m.users)} votes</span></span>` : "";
 }
@@ -1977,7 +2012,7 @@ function rankByVerdict(items) {
 function detailRatings(w, x) {
   if (w.isManual || !/^tmdb:/.test(w.id)) return "";
   Ratings.queue([w.id]);
-  if (w.isAnime) MalScores.queue([w.id]);
+  if (w.isAnime) { MalScores.hint(w.id, [w.title, w.originalTitle, ...(w.altTitles || [])], w.year); MalScores.queue([w.id]); }
   const v = verdictOf({ key: w.id, tv: x.score, tvotes: x.votes, anime: !!w.isAnime }), im = v && v.imdb, ml = w.isAnime ? MalScores.of(w.id) : null;
   const imdbUrl = im && /^tt\d+$/.test(im.id) ? safeUrl(`https://www.imdb.com/title/${im.id}/`, ["imdb.com"]) : "";
   const moctale = safeUrl(`https://www.google.com/search?q=${encodeURIComponent(`site:moctale.in ${w.title} ${w.year || ""}`.trim())}`, ["google.com"]);
@@ -2869,11 +2904,22 @@ function malSection(w) {
   const picked = MAL.pick(w.id), L = picked ? { state: "ok", items: [picked] } : MAL.link(w);
   if (L.state === "loading") return head + `<p class="small muted" role="status" style="margin:0">Finding the MyAnimeList entry…</p>` + foot;
   if (L.state === "error") return head + `<p class="small" role="status" style="margin:0">Couldn't check the MyAnimeList match: ${L.code === "offline" ? "you're offline." : "Wikidata didn't answer."} <button class="link-btn" data-act="rel-retry" data-k="mallink:${esc(w.id)}">Retry</button></p>` + foot;
-  const ids = L.items || [];
+  let ids = L.items || [], byName = false;
+  if (!ids.length && !picked) {
+    MalScores.hint(w.id, [w.title, w.originalTitle, ...(w.altTitles || [])], w.year); MalScores.why.set(w.id, "none"); MalScores.queue([w.id]);
+    if (MalScores.how.get(w.id) === "name" && MalScores.ids.get(w.id)) { ids = [MalScores.ids.get(w.id)]; byName = true; }
+    else if (MalScores.hints.has(w.id) && MalScores.named.get(w.id) !== MalScores.hints.get(w.id).names.join("|") && !MalScores.off && !MalScores.rejected.has(w.id))
+      return head + `<p class="small muted" role="status" style="margin:0">No ID link on Wikidata. Looking for an exact name and year match on MyAnimeList…</p>` + foot;
+  }
   if (!ids.length || (ids.length > 1 && !picked)) {
-    const sk = "malsearch:" + w.id, sr = UI.malSearch === w.id ? Related.get(sk, () => MAL.api("anime?q=" + encodeURIComponent(w.title.slice(0, 64))).then((j) => (j.data || []).map((x) => x.node))) : null;
+    const sk = "malsearch:" + w.id, names = [...new Set([w.title, w.originalTitle, ...(w.altTitles || [])].filter((n) => n && n.length >= 3))].slice(0, 3);
+    const sr = UI.malSearch === w.id ? Related.get(sk, async () => {
+      const seen = new Map();
+      for (const n of names) { const j = await MAL.api("anime?q=" + encodeURIComponent(n.slice(0, 64))); for (const x of j.data || []) if (!seen.has(x.node.id)) seen.set(x.node.id, x.node); }
+      return [...seen.values()];
+    }) : null;
     const multi = ids.length > 1;
-    let body = `<p class="small" style="margin:0">${multi ? `Wikidata links this title to ${ids.length} MyAnimeList entries (often one per season). Choose the one that matches:` : "No confirmed MyAnimeList match for this title. Nothing is matched by name automatically."}</p>`;
+    let body = `<p class="small" style="margin:0">${multi ? `Wikidata links this title to ${ids.length} MyAnimeList entries (often one per season). Choose the one that matches:` : "No confirmed MyAnimeList match: no ID link, and no single entry with the same name and start year. Choose one yourself:"}</p>`;
     if (multi) body += `<div class="choice-list">${ids.map((id) => `<button class="choice" data-act="mal-pick" data-id="${esc(w.id)}" data-mal="${esc(id)}"><b>MyAnimeList entry #${esc(id)}</b><span>Use this entry for ${esc(w.title)}</span></button>`).join("")}</div>`;
     else if (!sr) body += `<button class="btn ghost" data-act="mal-search" data-id="${esc(w.id)}">Search MyAnimeList and choose</button>`;
     else if (sr.state === "loading") body += `<p class="small muted" role="status" style="margin:0">Searching MyAnimeList…</p>`;
@@ -2882,7 +2928,7 @@ function malSection(w) {
     return head + body + foot;
   }
   const malId = picked || ids[0], D = MAL.details(malId), url = malUrl(malId);
-  const unlink = picked ? ` · <button class="link-btn small" data-act="mal-unpick" data-id="${esc(w.id)}">Change match</button>` : "";
+  const unlink = picked || byName ? `${byName ? ` · <span class="small muted">matched by name and start year</span>` : ""} · <button class="link-btn small" data-act="mal-unpick" data-id="${esc(w.id)}">Change match</button>` : "";
   if (D.state === "loading") return head + `<p class="small muted" role="status" style="margin:0">Loading MyAnimeList data…</p>` + foot;
   if (D.state === "error") return head + `<p class="small" role="status" style="margin:0">${esc(malLimit(D.code))} ${D.code === "malcfg" || D.code === "notfound" ? "" : `<button class="link-btn" data-act="rel-retry" data-k="mal:${esc(malId)}">Retry</button>`}</p>
     <p class="small" style="margin:0"><a href="${esc(url)}" target="_blank" rel="noopener">Open on MyAnimeList</a>${unlink}</p>` + foot;
@@ -3716,8 +3762,8 @@ const act = {
   },
   "rel-retry": (d) => Related.retry(d.k),
   "mal-search": (d) => { UI.malSearch = d.id; Related.retry("malsearch:" + d.id); },
-  "mal-pick": (d) => { if (/^\d{1,7}$/.test(d.mal)) { MAL.pick(d.id, d.mal); UI.malSearch = null; toast("MyAnimeList match saved on this device"); render(); } },
-  "mal-unpick": (d) => { MAL.pick(d.id, null); UI.malSearch = d.id; Related.retry("malsearch:" + d.id); },
+  "mal-pick": (d) => { if (/^\d{1,7}$/.test(d.mal)) { MAL.pick(d.id, d.mal); MalScores.rejected.delete(d.id); UI.malSearch = null; toast("MyAnimeList match saved on this device"); render(); } },
+  "mal-unpick": (d) => { MAL.pick(d.id, null); MalScores.reject(d.id); UI.malSearch = d.id; Related.retry("malsearch:" + d.id); },
   "sw-track": (d) => { closeModal(); openDetail(d.id); },
   "sw-all": async (d) => {
     const m = UI.modal; m.loading = true; m.err = null; render();
@@ -3940,7 +3986,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 })();
 
 // Exposed for automated tests only.
-window.__reelnest = { MAL, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
+window.__reelnest = { MAL, MalScores, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
 </script>
 </body>
 </html>

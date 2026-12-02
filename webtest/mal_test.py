@@ -5,12 +5,14 @@ import copy, re
 from urllib.parse import parse_qs
 def anime(i, name):
     t = copy.deepcopy(TV); t.update(id=i, name=name, original_name=name, original_language="ja", genres=[{"id": 16, "name": "Animation"}]); return t
-SHOWS = {1429: anime(1429, "Attack on Titan"), 2000: anime(2000, "Two Seasons Show"), 3000: anime(3000, "Unlinked Anime")}
+SHOWS = {1429: anime(1429, "Attack on Titan"), 2000: anime(2000, "Two Seasons Show"), 3000: anime(3000, "Unlinked Anime"), 4000: anime(4000, "Secret Show"), 5000: anime(5000, "Unlinked Anime")}
+SHOWS[3000]["first_air_date"] = "2020-04-03"; SHOWS[4000].update(original_name="ナイショ", first_air_date="2021-01-10"); SHOWS[5000]["first_air_date"] = "2019-01-01"
 WD = {"P4983:1429": ["16498"], "P4983:2000": ["111", "222"], "P4983:3000": []}
 MALD = {"16498": {"id": 16498, "title": "Shingeki no Kyojin", "mean": 8.55, "num_scoring_users": 2800000, "rank": 112, "media_type": "tv", "num_episodes": 25, "studios": [{"name": "Wit Studio"}],
                   "related_anime": [{"node": {"id": 25777, "title": "Shingeki no Kyojin Season 2"}, "relation_type_formatted": "Sequel"}]},
         "222": {"id": 222, "title": "Two Seasons Show 2nd Season", "mean": 7.9, "media_type": "tv", "num_episodes": 12, "related_anime": []},
-        "333": {"id": 333, "title": "Unlinked Anime", "mean": 7.1, "media_type": "tv", "num_episodes": 13, "related_anime": []}}
+        "333": {"id": 333, "title": "Unlinked Anime", "mean": 7.1, "media_type": "tv", "num_episodes": 13, "related_anime": []},
+        "555": {"id": 555, "title": "Naisho", "mean": 6.8, "num_scoring_users": 40000, "media_type": "tv", "num_episodes": 12, "related_anime": []}}
 MODE = {"mal": "unconfigured", "wd": "ok"}
 LOG = []
 def h(route):
@@ -31,7 +33,8 @@ def h(route):
         if MODE["mal"] == "down": return J({"error": "upstream error"}, 502)
         m = re.search(r"/mal/anime/(\d+)$", u.path)
         if m: return J(MALD[m.group(1)]) if m.group(1) in MALD else J({"error": "not found"}, 404)
-        return J({"data": [{"node": {"id": 333, "title": "Unlinked Anime", "media_type": "tv", "start_season": {"year": 2020}, "num_episodes": 13}}, {"node": {"id": 444, "title": "Unlinked Anime Movie", "media_type": "movie"}}]})
+        return J({"data": [{"node": {"id": 333, "title": "Unlinked Anime", "media_type": "tv", "start_season": {"year": 2020}, "num_episodes": 13}}, {"node": {"id": 444, "title": "Unlinked Anime Movie", "media_type": "movie"}},
+                  {"node": {"id": 555, "title": "Naisho", "alternative_titles": {"en": "Hush", "ja": "ナイショ", "synonyms": []}, "media_type": "tv", "start_season": {"year": 2021}}}]})
     p = u.path.replace("/3/", "/").lstrip("/"); m = re.match(r"tv/(\d+)$", p)
     if m and int(m.group(1)) in SHOWS: return J(SHOWS[int(m.group(1))])
     return tmdb(route)
@@ -65,13 +68,17 @@ with sync_playwright() as p:
         check(f"[{size}] M3 after choosing, that entry's data shows with Change match", "MAL 7.90" in t and "Change match" in t, t[:300])
         pg.reload(); pg.wait_for_timeout(600); open_tv(pg, 2000)
         check(f"[{size}] M3 choice remembered on this device", "MAL 7.90" in mal(pg))
-        # no match
-        open_tv(pg, 3000); t = mal(pg)
-        check(f"[{size}] M4 no ID match: says so, nothing matched by name", "No confirmed MyAnimeList match" in t and "MAL 7.1" not in t, t[:200])
-        pg.locator("[data-act=mal-search]").click(); pg.wait_for_timeout(1200)
-        check(f"[{size}] M4 explicit search shows candidates", pg.locator("[data-act=mal-pick]").count() == 2)
+        # no ID link: exact name + start year + type
+        open_tv(pg, 4000); pg.wait_for_timeout(1500); t = mal(pg)
+        check(f"[{size}] M4 no Wikidata link: matched through the Japanese title + same year", "MAL 6.80" in t and "matched by name and start year" in t and "Change match" in t, t[:300])
+        open_tv(pg, 5000); pg.wait_for_timeout(1500); t = mal(pg)
+        check(f"[{size}] M4 same name but different start year: not matched, asks you", "No confirmed MyAnimeList match" in t and "MAL 7.1" not in t, t[:300])
+        open_tv(pg, 3000); pg.wait_for_timeout(1500); t = mal(pg)
+        check(f"[{size}] M4 exact English name + year: matched automatically", "MAL 7.10" in t and "matched by name" in t, t[:300])
+        pg.locator("section[aria-labelledby=mal-h] [data-act=mal-unpick]").click(); pg.wait_for_timeout(1500)
+        check(f"[{size}] M4 Change match: searches under every name and lists candidates", pg.locator("[data-act=mal-pick]").count() >= 2 and "MAL 7.10" not in mal(pg), mal(pg)[:300])
         pg.locator("[data-act=mal-pick][data-mal='333']").first.click(); pg.wait_for_timeout(1200)
-        check(f"[{size}] M4 picked candidate's data shows", "MAL 7.10" in mal(pg), mal(pg)[:200])
+        check(f"[{size}] M4 picked candidate's data shows (now your own choice)", "MAL 7.10" in mal(pg) and "matched by name" not in mal(pg), mal(pg)[:200])
         # failure
         MODE["mal"] = "down"; pg.evaluate("() => { __reelnest.Related.cache.clear(); __reelnest.render(); }"); pg.wait_for_timeout(1200); t = mal(pg)
         check(f"[{size}] M5 provider failure: message + Retry + link, no stale score", "Retry" in t and "Open on MyAnimeList" in t and "MAL 7" not in t, t[:300])
