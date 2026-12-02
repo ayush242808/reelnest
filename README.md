@@ -122,7 +122,7 @@ Discover rates titles like Moctale's meter (**Perfection**, **Go for It**, **Tim
 
 Each source is pulled towards an average film (6.4) until it has enough votes (IMDb 2,500, TMDB 250), so a handful of 10/10 votes can't top the list. IMDb is weighted 3:1 over TMDB. The bands are Perfection 8.0+, Go for It 7.0–7.9, Time Pass 6.0–6.9 and Skip below 6.0 (`VERDICTS` in `index.html`).
 
-The rows show Perfection and Go for It, best first; **+ Time Pass** adds the next band. Anime keeps TMDB's popularity order. When you're signed out, verdicts use TMDB votes alone. Moctale has no public API, so title pages only link to it.
+The rows show Perfection and Go for It, best first; **+ Time Pass** adds the next band. Anime keeps TMDB's popularity order. When you're signed out, verdicts use TMDB votes alone. Moctale has no public API and no published terms allowing automated access, so title pages say "Moctale rating unavailable" and only link to it. No Moctale score is ever shown or estimated.
 
 To check the sync, run `select * from rn_private.imdb_sync;` in the SQL editor, or open Logs and search for `ratings_sync`. To run it by hand, open `…/functions/v1/ratings?op=sync`; it runs at most once every 20 hours.
 
@@ -131,10 +131,37 @@ To check the sync, run `select * from rn_private.imdb_sync;` in the SQL editor, 
 - Logs: Supabase › Edge Functions › `tmdb` › Logs. Look for `relay_limit` (a client or the daily budget hit its limit), `relay_upstream` (TMDB errors or timeouts) and `relay_limiter_unavailable` (the database counter couldn't be reached, so the per-instance fallback applied).
 - Usage: run this in the SQL editor:
   `select case when bucket like '%:global' then bucket else 'per-client' end as bucket, window_start, sum(hits) as hits from rn_private.relay_hits where window_start > now() - interval '1 day' group by 1, 2 order by 2 desc;`
-- Limits per client: 300 API calls and 900 images per 5 minutes. Site-wide: 25,000 API calls and 40,000 images per day. Change `LIMITS` in `index.ts` and redeploy.
+- Limits per client: 300 API calls and 900 images per 5 minutes. Site-wide: 25,000 API calls, 40,000 images and 3,000 MyAnimeList lookups per day. Change `LIMITS` in `index.ts` and redeploy.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Availability data comes from JustWatch. ReelNest doesn't stream or download anything.
 
 ## Shared catalog (no key needed for visitors)
 
 `supabase/functions/tmdb/index.ts` is a Supabase Edge Function that forwards read-only TMDB requests and adds the site owner's TMDB key on the server, so family members can use the site without their own key. The key is stored only as the Supabase secret `TMDB_KEY` (Edge Functions › Secrets), never in this repository. Catalog requests are answered only for pages served from `https://ayush242808.github.io`, and JWT verification is off for this one function because visitors call it without signing in. `config.js` points `tmdbRelay` at it. Visitors who add their own key go to TMDB directly, and their key is never sent through the shared relay.
+
+## Title pages: universe, collection and similar titles
+
+- **Explore the … universe** appears for titles in a curated cross-media universe (`UNIVERSES` in `index.html`): Star Wars, Middle-earth, Wizarding World, YRF Spy Universe and Rohit Shetty's Cop Universe. Each list combines official TMDB movie collections with the series and standalone films the studio presents as part of it. TMDB IDs were checked on 2 Dec 2026. Add a universe by editing that list.
+- **Movie collection** (for example "The Matrix Collection") appears for films that TMDB groups in a collection but that aren't in a curated universe. It's labelled "films only", because TMDB collections don't include series.
+- Nothing appears when there's no relationship. Titles are shown in release order with no plot details, and nothing is added to your library automatically.
+- **Similar titles** are TMDB's own recommendations (`/recommendations`), labelled as such. They aren't based on your library. Titles you marked Not interested, and titles already shown in the universe row, are left out. Tiles show watched and watchlist state and have the same eye and watchlist buttons as Discover.
+
+## MyAnimeList (anime)
+
+Anime title pages have a MyAnimeList panel with the MAL score (labelled as a third-party score), rank, type, episodes, studios and related entries (sequels, prequels, side stories).
+
+- **Matching** is by stable ID only. Wikidata links TMDB IDs to MyAnimeList IDs (properties P4983/P4947 → P4086). Titles are never matched by name. When Wikidata lists several MAL entries (often one per season), or none, you choose the entry yourself from the list or from a MyAnimeList search. Your choice is remembered on this device.
+- **Data** comes from the official MyAnimeList API v2 through the shared relay (`/mal/anime/<id>` and `/mal/anime?q=`), which adds the Client ID on the server. The relay never caches MAL responses, and the page keeps them in memory only, as the MAL API agreement requires.
+- **Setup:** create a Client ID at https://myanimelist.net/apiconfig (App Type: web; homepage and redirect URL: the site address). Add it as the Supabase secret `MAL_CLIENT_ID` (Edge Functions › Secrets) and redeploy the `tmdb` function. The MAL API agreement also asks you to tell MAL before a public release.
+- **Without the Client ID**, the panel explains that MyAnimeList data isn't connected and still links to the ID-matched entry.
+
+## Comics
+
+The **Comics** tab is a separate shelf for comics, manga and graphic novels.
+
+- **Statuses:** Want to read, Reading, Completed, On hold, Dropped, plus Interested / Not interested, a private rating and notes.
+- **Progress** is tracked by issue, volume or chapter, with an optional read date per entry, and is kept apart from watch history. Comics don't appear in Home, Library, Calendar or the movie/TV stats. Reaching the last issue sets Completed.
+- **Search** uses [Open Library](https://openlibrary.org/developers/api) (Internet Archive): free, no key, CC0 data, about 1 request per second. ReelNest searches only when you press Search, by title or by creator, with All / Graphic novels / Manga / Comics filters. Covers come from covers.openlibrary.org. Open Library has no issue counts, so you set the total yourself.
+- **Manual entry** works without any catalog.
+- **Storage:** comics are saved as type `COMIC` in the same private tables, so they sync, back up and restore like everything else. No schema change was needed.
+- **Not used:** Comic Vine has issue-level data, but it needs an API key, allows non-commercial use only, has no CORS (it would need the relay) and is limited to 200 requests per resource per hour. It could be added later through the relay.

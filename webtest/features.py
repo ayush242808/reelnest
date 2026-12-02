@@ -217,7 +217,9 @@ with sync_playwright() as p:
     sh = pg.evaluate("getComputedStyle(document.activeElement.querySelector('.poster')).boxShadow")
     check("tiles: keyboard focus reaches the tile with a visible ring", found is not None and sh != "none", sh)
     pg.keyboard.press("Tab")
-    check("tiles: next Tab stop is the tile's watchlist button with a label", "dtile-wl" in pg.evaluate("document.activeElement.className") and "watchlist" in pg.evaluate("document.activeElement.getAttribute('aria-label')"))
+    check("tiles: next Tab stop is the tile's Mark watched (eye) button with a label", "dtile-eye" in pg.evaluate("document.activeElement.className") and "watched" in pg.evaluate("document.activeElement.getAttribute('aria-label')"))
+    pg.keyboard.press("Tab")
+    check("tiles: then the tile's watchlist button with a label", "dtile-wl" in pg.evaluate("document.activeElement.className") and "watchlist" in pg.evaluate("document.activeElement.getAttribute('aria-label')"))
     pg.keyboard.press("Enter"); pg.wait_for_timeout(900)
     check("tiles: Enter on the watchlist button doesn't open the title", pg.evaluate("__reelnest.UI.detail") is None)
     # search + manual entry still there

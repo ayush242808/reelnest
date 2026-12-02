@@ -13,7 +13,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(b)
     add_panchayat(pg)
     found = {"detail": pg.evaluate(JS)}
-    for t in ("home", "discover", "library", "calendar", "profile"):
+    for t in ("home", "discover", "library", "comics", "calendar", "profile"):
         tab(pg, t); found[t] = pg.evaluate(JS)
     for k, v in found.items(): print(k, len(v), v[:4])
     b.close()

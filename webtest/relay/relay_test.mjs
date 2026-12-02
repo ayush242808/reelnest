@@ -68,6 +68,35 @@ let n = 0; upstream = async () => { n++; return new Response('{"results":[]}', {
 await call("/3/genre/tv/list?language=hi-IN"); r = await call("/3/genre/tv/list?language=hi-IN");
 check("repeat request served from cache (one upstream call)", n === 1 && r.headers.get("X-Relay-Cache") === "hit", n);
 // rate limiting (server-side, via the limiter function with the server key)
+// ---- new TMDB paths: collections and recommendations ----
+for (const p of ["/3/collection/10?language=en-US", "/3/movie/11/recommendations?language=en-US&page=1", "/3/tv/82856/recommendations?language=en-US&page=1"]) {
+  r = await call(p); check("allowed: " + p.split("?")[0], r.status === 200, r.status);
+}
+for (const p of ["/3/collection/10/images", "/3/movie/11/similar", "/3/movie/11/recommendations?api_key=x", "/3/collection/abc"]) {
+  r = await call(p); check("still refused: " + p, r.status === 404 || r.status === 400, r.status);
+}
+// ---- MyAnimeList ----
+let malHeaders = null, malUrl = null;
+const tmdbUp = upstream;
+upstream = async (u, init) => {
+  if (u.hostname === "api.myanimelist.net") { malUrl = u; malHeaders = init.headers; return u.pathname === "/v2/anime/404404" ? new Response("{}", { status: 404 }) : new Response(JSON.stringify({ id: 16498, title: "Shingeki no Kyojin", mean: 8.55 }), { status: 200 }); }
+  return tmdbUp(u, init);
+};
+r = await call("/mal/anime/16498");
+check("MAL without a Client ID configured: clear 503, nothing sent to MAL", r.status === 503 && (await r.json()).error === "mal_not_configured" && !malUrl);
+ENV.MAL_CLIENT_ID = "mal-client-id-for-tests";
+r = await call("/mal/anime/16498"); body = await r.text();
+check("MAL details: Client ID added server-side only, response passed through", r.status === 200 && body.includes("Shingeki") && malHeaders["X-MAL-CLIENT-ID"] === "mal-client-id-for-tests" && !body.includes("mal-client-id"), r.status + body);
+check("MAL details ask only for the fixed public fields", malUrl.searchParams.get("fields").startsWith("id,title,alternative_titles") && [...malUrl.searchParams].length === 1);
+check("MAL responses are never cached by the relay", r.headers.get("Cache-Control") === "no-store");
+r = await call("/mal/anime/16498"); check("second MAL call goes to MAL again (no cache)", calls.filter((c) => c.url.includes("myanimelist")).length >= 2);
+r = await call("/mal/anime?q=attack%20on%20titan"); check("MAL search allowed with q only", r.status === 200 && malUrl.searchParams.get("limit") === "10", r.status);
+for (const p of ["/mal/anime?q=ab", "/mal/anime?q=x&limit=500", "/mal/anime/16498?fields=my_list_status", "/mal/users/@me/animelist", "/mal/anime/16498/my_list_status", "/mal/manga/2"]) {
+  r = await call(p); check("MAL refused: " + p, r.status === 400 || r.status === 404, r.status);
+}
+r = await call("/mal/anime/16498", { origin: "https://evil.example" }); check("MAL refused without the ReelNest origin", r.status === 403, r.status);
+r = await call("/mal/anime/404404"); check("MAL not found passes as 404", r.status === 404, r.status);
+upstream = tmdbUp;
 const lim = calls.find((c) => c.url.endsWith("/rest/v1/rpc/rn_relay_take"));
 check("limiter called with the server key, bucket is a hash (no IP stored)", lim && lim.init.headers.apikey === "sb_secret_test" && !lim.init.body.includes("1.2.3.4") && /"api:[0-9a-f]{24}"/.test(lim.init.body), lim && lim.init.body);
 upstream = async () => new Response('{"results":[]}', { status: 200 });
@@ -78,5 +107,5 @@ r = await call("/3/search/multi?query=other", { ip: "8.8.8.8" }); check("other c
 limiterMode = "down"; let fb = null;
 for (let i = 0; i < 320; i++) { r = await call("/3/search/multi?query=d" + i, { ip: "7.7.7.7" }); if (r.status === 429) { fb = i; break; } }
 check("limiter DB unreachable: still limited in-instance (fail soft)", fb !== null && fb <= 300, fb);
-check("no request ever went to a host other than TMDB or the project", calls.every((c) => /^(api\.themoviedb\.org|image\.tmdb\.org|proj\.supabase\.co)$/.test(new URL(c.url).hostname)));
+check("no request ever went to a host other than TMDB, MyAnimeList or the project", calls.every((c) => /^(api\.themoviedb\.org|image\.tmdb\.org|api\.myanimelist\.net|proj\.supabase\.co)$/.test(new URL(c.url).hostname)));
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);

@@ -20,6 +20,7 @@ const LIMITS = {
   imgPerClient: { n: 900, win: 300 },     // images are only a fallback path
   apiGlobal: { n: 25000, win: 86400 },    // whole site, per day
   imgGlobal: { n: 40000, win: 86400 },
+  malGlobal: { n: 3000, win: 86400 },     // MyAnimeList lookups, whole site, per day (be gentle with MAL)
 };
 const UPSTREAM_TIMEOUT_MS = 8000;
 const MAX_API_BYTES = 1_500_000;
@@ -34,7 +35,13 @@ const PATHS = [
   /^tv\/\d{1,9}\/season\/\d{1,3}$/,
   /^(movie|tv)\/\d{1,9}\/watch\/providers$/,
   /^genre\/(movie|tv)\/list$/,
+  /^collection\/\d{1,9}$/,                       // official TMDB movie collections ("Explore this universe")
+  /^(movie|tv)\/\d{1,9}\/recommendations$/,       // TMDB's own recommendations ("Similar titles")
 ];
+// MyAnimeList (official API v2). Needs the MAL_CLIENT_ID secret (create one at myanimelist.net/apiconfig).
+// Public catalog reads only; responses are passed through unaltered and never cached here (MAL API agreement).
+const MAL_FIELDS = "id,title,alternative_titles,main_picture,synopsis,mean,num_scoring_users,rank,popularity,genres,status,media_type,num_episodes,start_date,end_date,start_season,average_episode_duration,studios,source,related_anime";
+const MAL_SEARCH_FIELDS = "id,title,alternative_titles,main_picture,media_type,start_season,num_episodes,status";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PARAMS: Record<string, RegExp> = {
   query: /^[^\u0000-\u001f]{1,100}$/,
@@ -141,6 +148,41 @@ Deno.serve(async (req: Request) => {
       return new Response(buf, { headers: { ...cors, "Content-Type": type, "Cache-Control": "public, max-age=2592000, immutable" } });
     } catch (e) {
       log("relay_upstream", { kind: "img", msg: String(e).slice(0, 80) });
+      return json(504, { error: "upstream timeout" }, cors);
+    }
+  }
+
+  // ---- MyAnimeList ----
+  if (rest.startsWith("/mal/")) {
+    const m = rest.match(/^\/mal\/anime(?:\/(\d{1,7}))?$/);
+    if (!m) return json(404, { error: "path not allowed" }, cors);
+    if (!ALLOWED_ORIGINS.includes(origin)) return json(403, { error: "not allowed" }, cors);
+    const target = new URL("https://api.myanimelist.net/v2/anime" + (m[1] ? "/" + m[1] : ""));
+    if (m[1]) {
+      if ([...url.searchParams].length) return json(400, { error: "invalid parameter" }, cors);
+      target.searchParams.set("fields", MAL_FIELDS);
+    } else {
+      const q = url.searchParams.get("q") || "";
+      if ([...url.searchParams].length !== 1 || !/^[^\u0000-\u001f]{3,64}$/.test(q)) return json(400, { error: "invalid parameter", param: "q" }, cors);
+      target.searchParams.set("q", q); target.searchParams.set("limit", "10"); target.searchParams.set("fields", MAL_SEARCH_FIELDS);
+    }
+    if (!(await take(await clientBucket(req, "api"), LIMITS.apiPerClient.n, LIMITS.apiPerClient.win)) || !(await take("mal:global", LIMITS.malGlobal.n, LIMITS.malGlobal.win))) {
+      log("relay_limit", { kind: "mal" });
+      return json(429, { error: "too many requests" }, { ...cors, "Retry-After": "300" });
+    }
+    const cid = Deno.env.get("MAL_CLIENT_ID") || "";
+    if (!cid) return json(503, { error: "mal_not_configured" }, cors);
+    try {
+      const up = await fetch(target, { headers: { "X-MAL-CLIENT-ID": cid, Accept: "application/json" }, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+      const buf = new Uint8Array(await up.arrayBuffer());
+      if (buf.byteLength > MAX_API_BYTES) return json(502, { error: "response too large" }, cors);
+      if (!up.ok) {
+        log("relay_upstream", { kind: "mal", status: up.status });
+        return json(up.status === 404 ? 404 : up.status === 429 ? 429 : up.status === 401 || up.status === 403 ? 503 : 502, { error: up.status === 404 ? "not found" : up.status === 401 || up.status === 403 ? "mal_not_authorized" : "upstream error" }, cors);
+      }
+      return new Response(buf, { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    } catch (e) {
+      log("relay_upstream", { kind: "mal", msg: String(e).slice(0, 80) });
       return json(504, { error: "upstream timeout" }, cors);
     }
   }
