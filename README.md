@@ -155,17 +155,12 @@ Anime title pages have a MyAnimeList panel with the MAL score (labelled as a thi
 - **Setup:** create a Client ID at https://myanimelist.net/apiconfig (App Type: web; homepage and redirect URL: the site address). Add it as the Supabase secret `MAL_CLIENT_ID` (Edge Functions › Secrets) and redeploy the `tmdb` function. The MAL API agreement also asks you to tell MAL before a public release.
 - **Without the Client ID**, the panel explains that MyAnimeList data isn't connected and still links to the ID-matched entry.
 
-## Comics
+## Comics (removed)
 
-The **Comics** tab is a separate shelf for comics, manga and graphic novels.
-
-- **Statuses:** Want to read, Reading, Completed, On hold, Dropped, plus Interested / Not interested, a private rating and notes.
-- **Progress** is tracked by issue, volume or chapter, with an optional read date per entry, and is kept apart from watch history. Comics don't appear in Home, Library, Calendar or the movie/TV stats. Reaching the last issue sets Completed.
-- **Search** uses [Open Library](https://openlibrary.org/developers/api) (Internet Archive): free, no key, CC0 data, about 1 request per second. ReelNest searches only when you press Search, by title or by creator, with All / Graphic novels / Manga / Comics filters. Covers come from covers.openlibrary.org. Open Library has no issue counts, so you set the total yourself.
-- **Manual entry** works without any catalog.
-- **Storage:** comics are saved as type `COMIC` in the same private tables, so they sync, back up and restore like everything else. No schema change was needed.
-- **Not used:** Comic Vine has issue-level data, but it needs an API key, allows non-commercial use only, has no CORS (it would need the relay) and is limited to 200 requests per resource per hour. It could be added later through the relay.
+The Comics section was removed in v34. Any comic records saved before that are kept untouched: hidden, still synced and included in backups.
 
 ## Watched
 
-Library has a switch at the top: **All titles** or **Watched**. Watched has separate **Movies** and **Series** lists, most recently watched first. Movies appear once you've marked them watched; series appear once you've watched an episode or set them Completed. Marking a movie watched removes it from the watchlist. Movies watched before that rule existed are listed in a "Review and remove" banner, and nothing is removed until you confirm.
+Library has a switch at the top: **All titles** or **Watched**. Watched is split into **Movies**, **Series** and **Anime**, most recently watched first. A movie counts as watched when it has a watch record or is marked Completed (TV Time imports often have no record); a series counts once you've watched an episode or set it Completed.
+
+The watchlist never shows titles you've finished: watched or Completed movies and Completed series are hidden from it immediately. A banner offers to clear their watchlist flag for good, with a list to check first and Undo.

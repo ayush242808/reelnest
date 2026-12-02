@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IPrk4zeWd83Xl/ErutPiId2BD+jVwQ1XNui3TRDvuqo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dmSokt1VFLNksq6yrOpnMJ9shv0JuNpNfp4etLJ2lcs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ main { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); max-width: 1120
 .topbar h1 { font-size: 30px; font-weight: 800; flex: 1; }
 .tabbar {
   position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20;
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px;
   background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
 }
@@ -363,7 +363,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; margin-top: 8px; }
 @media (max-width: 420px) { .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; } }
 @media (min-width: 1100px) { .dgrid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); } }
-.dtile { position: relative; min-width: 0; border-radius: 18px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+.dtile { position: relative; min-width: 0; container-type: inline-size; border-radius: 18px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform .45s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
 .dtile-open { display: grid; gap: 10px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; text-align: left; border-radius: 16px; color: inherit; }
 .dtile .poster { border-radius: 16px; border: 1px solid var(--line); transition: box-shadow .35s ease, border-color .35s ease; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
@@ -384,16 +384,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .dtile-eye:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rel-sec, .mal-sec { min-width: 0; }
 .lib-switch { margin-bottom: 12px; } .lib-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.cm-search { display: flex; gap: 8px; } .cm-search .input { flex: 1; min-width: 0; }
-.ctile .poster { width: 100%; }
-.ctile-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ctile-acts .btn { padding: 8px 12px; min-height: 40px; }
-.cpill { background: var(--accent-soft); color: var(--ink); border-color: transparent; }
-.cm-page { display: grid; gap: 16px; }
-.cm-head { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; margin-top: 8px; }
-.cm-prog { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; } .cm-prog .field { flex: 1 1 160px; }
-.cm-bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; } .cm-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-.cm-hist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; } .cm-hist li { display: flex; gap: 10px; align-items: center; } .cm-hist li span:first-child { flex: 1; }
-@media (max-width: 420px) { .cm-head { grid-template-columns: 96px 1fr; } .cm-head .poster { width: 96px !important; } }
+
 .mal-sec a:not(.score):not(.link-btn), .rel-sec p a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .mal-rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mal-rel li { overflow-wrap: anywhere; }
@@ -412,7 +403,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .dtile-wl[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .dtile-wl[aria-pressed="true"] svg path { fill: currentColor; }
 .dtile-wl[disabled] { opacity: .7; cursor: progress; }
-.dtile-badge { position: absolute; z-index: 3; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px;
+.dtile-badge { position: absolute; z-index: 3; top: calc(150cqw - 34px); left: 10px; max-width: calc(100cqw - 20px); white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px;
   border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; background: rgba(14, 13, 12, .62); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .verdict { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .verdict i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--vc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vc) 25%, transparent); }
@@ -526,7 +517,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=33"></script>
+<script src="config.js?v=34"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -566,7 +557,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 33; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 34; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -575,7 +566,6 @@ const storage = {
 
 // ---------- icons ----------
 const I = {
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7h7M9 10.5h5"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m17.5 5.2 3.4.9-3.6 14-3.4-.9"/></svg>',
@@ -714,7 +704,7 @@ const S = {
 };
 const UI = {
   watch: {}, link: null, histAll: {},
-  tab: "home", detail: null, comic: null, cm: { q: "", by: "title", kind: "all", results: null, loading: false, err: null, status: "all", lq: "", date: "", to: "" }, openSeasons: {}, menu: null, modal: null, loading: true, loadNote: null, saveError: null,
+  tab: "home", detail: null, openSeasons: {}, menu: null, modal: null, loading: true, loadNote: null, saveError: null,
   lib: { q: "", kind: "all", status: null, interest: null, watchlist: false, year: null, lang: null, country: null, genre: null, sort: "updated" },
   disc: { q: "", type: "all", year: "", lang: "", country: "", genre: null, items: [], page: 0, pages: 0, loading: false, error: null, filteredLocally: false, genres: [], opening: null,
     seeAll: false, rows: { new: [], movies: [], series: [], india: [], anime: [] }, rowsAt: 0, rowsLoading: false, rowsError: null, timepass: false },
@@ -1574,7 +1564,7 @@ function banners() {
   return h ? `<div style="display:grid;gap:8px;margin-bottom:8px">${h}</div>` : "";
 }
 
-const TABS = [["home", "Home", I.home], ["discover", "Discover", I.search], ["library", "Library", I.library], ["comics", "Comics", I.book], ["calendar", "Calendar", I.calendar], ["profile", "Profile", I.profile]];
+const TABS = [["home", "Home", I.home], ["discover", "Discover", I.search], ["library", "Library", I.library], ["calendar", "Calendar", I.calendar], ["profile", "Profile", I.profile]];
 function renderNav() {
   const html = TABS.map(([id, label, icon]) => `<button class="tab" data-act="tab" data-id="${id}" ${UI.tab === id && !UI.detail ? 'aria-current="page"' : ""}>${icon}<span>${label}</span></button>`).join("");
   document.getElementById("tabbar").innerHTML = html;
@@ -1588,18 +1578,18 @@ function renderNav() {
 /** Everything you've watched: movies with at least one watch, series you've finished or started. Most recent first. */
 function watchedBody() {
   const kind = UI.watchedKind || "movie", all = library().filter((x) => x.st.interest !== "NOT_INTERESTED");
-  const movies = all.filter((x) => x.w.type === "MOVIE" && x.movies.length), series = all.filter((x) => x.w.type === "SERIES" && seriesWatched(x));
-  const list = (kind === "movie" ? movies : series).sort((a, b) => lastWatched(b) - lastWatched(a) || a.w.title.localeCompare(b.w.title));
+  const seen = all.filter((x) => (x.w.type === "MOVIE" && (x.movies.length || x.st.status === "COMPLETED")) || (x.w.type === "SERIES" && seriesWatched(x)));
+  const groups = { movie: seen.filter((x) => x.w.type === "MOVIE" && !x.w.isAnime), series: seen.filter((x) => x.w.type === "SERIES" && !x.w.isAnime), anime: seen.filter((x) => x.w.isAnime) };
+  const list = (groups[kind] || groups.movie).sort((a, b) => lastWatched(b) - lastWatched(a) || a.w.title.localeCompare(b.w.title));
   let h = `<div class="seg" role="group" aria-label="Show watched" style="margin-bottom:12px">
-    <button data-act="wd-kind" data-v="movie" aria-pressed="${kind === "movie"}">Movies <span class="num">${movies.length}</span></button>
-    <button data-act="wd-kind" data-v="series" aria-pressed="${kind === "series"}">Series <span class="num">${series.length}</span></button></div>`;
+    ${[["movie", "Movies"], ["series", "Series"], ["anime", "Anime"]].map(([k, l]) => `<button data-act="wd-kind" data-v="${k}" aria-pressed="${kind === k}">${l} <span class="num">${groups[k].length}</span></button>`).join("")}</div>`;
   const stale = staleWatchlist();
-  if (kind === "movie" && stale.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${stale.length} watched movie${stale.length > 1 ? "s are" : " is"} still on your watchlist. <button class="link-btn" data-act="wl-review">Review and remove</button></div>`;
-  if (!list.length) return h + emptyBlock(kind === "movie" ? "No watched movies yet" : "No watched series yet",
-    kind === "movie" ? "Movies you mark as watched show up here." : "Series you finish or start watching show up here.", `<button class="btn primary" data-act="tab" data-id="discover">Find something to watch</button>`);
+  if (stale.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${stale.length} watched or completed title${stale.length > 1 ? "s are" : " is"} still flagged on your watchlist. <button class="link-btn" data-act="wl-review">Review and remove</button></div>`;
+  if (!list.length) return h + emptyBlock(`No watched ${{ movie: "movies", series: "series", anime: "anime" }[kind]} yet`,
+    "Titles you mark as watched, finish or start watching show up here.", `<button class="btn primary" data-act="tab" data-id="discover">Find something to watch</button>`);
   const sub = (x) => {
     const last = lastWatched(x), when = last ? "Last watched " + fmtDate(dayOfMillis(last)) : "";
-    if (x.w.type === "MOVIE") return [x.movies.length > 1 ? `Watched ${x.movies.length}×` : "", when].filter(Boolean).join(" · ");
+    if (x.w.type === "MOVIE") return [x.movies.length > 1 ? `Watched ${x.movies.length}×` : !x.movies.length ? "Completed" : "", when].filter(Boolean).join(" · ");
     const p = x.eps.length ? progressOf(x.eps, x.watched, today(), S.settings.includeSpecials) : null;
     return [x.st.status === "COMPLETED" ? "Completed" : p ? `${p.watched}/${p.total} episodes` : `${x.watched.size} episodes`, when].filter(Boolean).join(" · ");
   };
@@ -1627,7 +1617,7 @@ function viewHome() {
   const waiting = items.filter((i) => i.n.kind === "waiting" || i.n.kind === "undated");
   const needs = series.filter((x) => !x.eps.length);
   const soon = upcoming(lib, 7);
-  const wl = lib.filter((x) => x.st.watchlist && x.st.interest !== "NOT_INTERESTED" && !x.watched.size && !x.movies.length).sort((a, b) => (b.st.watchlistAt || 0) - (a.st.watchlistAt || 0));
+  const wl = lib.filter((x) => x.st.watchlist && x.st.interest !== "NOT_INTERESTED" && !x.watched.size && !x.movies.length && !doneTitle(x.w.id)).sort((a, b) => (b.st.watchlistAt || 0) - (a.st.watchlistAt || 0));
   const recent = Object.values(S.events).filter((e) => e.deletedAt == null && S.states[e.workId] && S.works[e.workId] && S.works[e.workId].type !== "COMIC").sort((a, b) => b.watchedAt - a.watchedAt).slice(0, 8);
   const epsLeft = next.reduce((n, i) => n + i.p.missing, 0);
 
@@ -1865,7 +1855,10 @@ function seriesWatchedSheet(m) {
     <div class="actions"><button class="btn ghost" data-act="modal-close">Cancel</button></div>`;
 }
 /** Movies with a watch record that are still on the watchlist (left over from before the automatic rule). */
-const staleWatchlist = () => Object.entries(S.states).filter(([id, st]) => st.watchlist && S.works[id] && S.works[id].type === "MOVIE" && movieWatches(id).length).map(([id]) => id);
+/** Finished but still flagged on the watchlist: movies watched or marked Completed (imports often have no watch record),
+ *  and series marked Completed. They're hidden from the watchlist right away; "Remove" clears the flag for good. */
+const doneTitle = (id) => { const w = S.works[id], st = S.states[id]; return !!(w && st && (w.type === "MOVIE" ? movieWatches(id).length > 0 || st.status === "COMPLETED" : w.type === "SERIES" && st.status === "COMPLETED")); };
+const staleWatchlist = () => Object.entries(S.states).filter(([id, st]) => st.watchlist && doneTitle(id)).map(([id]) => id);
 /** Set a status; marking a title Completed also takes it off the watchlist. One undo restores both. */
 function setStatus(id, v) {
   const onWl = !!(S.states[id] && S.states[id].watchlist);
@@ -2066,7 +2059,7 @@ function viewLibrary() {
   const q = f.q.trim().toLowerCase();
   let items = all.filter((x) => (!q || x.w.title.toLowerCase().includes(q) || (x.w.originalTitle || "").toLowerCase().includes(q))
     && (f.kind === "all" || (f.kind === "movie" && x.w.type === "MOVIE") || (f.kind === "series" && x.w.type === "SERIES" && !x.w.isAnime) || (f.kind === "anime" && x.w.isAnime))
-    && (!f.status || libStatus(x) === f.status) && (f.interest ? x.st.interest === f.interest : x.st.interest !== "NOT_INTERESTED") && (!f.watchlist || x.st.watchlist)
+    && (!f.status || libStatus(x) === f.status) && (f.interest ? x.st.interest === f.interest : x.st.interest !== "NOT_INTERESTED") && (!f.watchlist || (x.st.watchlist && !doneTitle(x.w.id)))
     && (!f.watching || libStatus(x) === "WATCHING")
     && (!f.year || x.w.year === f.year) && (!f.lang || x.w.originalLanguage === f.lang) && (!f.country || (x.w.countries || []).includes(f.country)) && (!f.genre || (x.w.genres || []).includes(f.genre)));
   const sorters = {
@@ -2095,8 +2088,8 @@ function viewLibrary() {
         ${[["updated", "Last updated"], ["title", "Title"], ["release", "Release date"], ["rating", "My rating"]].map(([v, l]) => `<option value="${v}" ${f.sort === v ? "selected" : ""}>${l}</option>`).join("")}
       </select></div>`;
   const seenOnWl = staleWatchlist();
-  if (f.watchlist && seenOnWl.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${seenOnWl.length} movie${seenOnWl.length > 1 ? "s" : ""} you've already watched ${seenOnWl.length > 1 ? "are" : "is"} still on your watchlist (from before watched movies were removed automatically).
-    <button class="link-btn" data-act="wl-review">Review</button></div>`;
+  if (f.watchlist && seenOnWl.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${seenOnWl.length} watched or completed title${seenOnWl.length > 1 ? "s are" : " is"} hidden from your watchlist.
+    <button class="link-btn" data-act="wl-review">Remove ${seenOnWl.length > 1 ? "them" : "it"} from the watchlist</button></div>`;
   if (!items.length) return h + emptyBlock("No titles match", "Try fewer filters.", `<button class="btn" data-act="lib-clear">Clear filters</button>`);
   const sub = (x) => {
     if (x.w.type === "SERIES" && x.eps.length) { const p = progressOf(x.eps, x.watched, today(), S.settings.includeSpecials); return `${p.watched}/${p.total} episodes`; }
@@ -2691,184 +2684,11 @@ function historyRows(evs, w) {
         <button class="icon-btn" data-act="event-del" data-ev="${esc(e.id)}" aria-label="Remove the watch on ${esc(day)}${what ? " of " + esc(what) : ""}">${I.x}</button></div></div>`;
   }).join("")}</div>`;
 }
-// ======================================================================
-//  Comics: a separate shelf with its own statuses and issue/volume progress. Stored as type "COMIC" works in the same
-//  private tables (synced and backed up like everything else) and kept out of movie/TV lists, Home and Calendar.
-//  Progress is one record per issue or volume read: episodeId "cu:<n>", with an optional read date.
-//  Catalog: Open Library (free, no key, CC0 data, about 1 request per second). Manual entry works without it.
-// ======================================================================
-const COMIC_UNITS = { issue: ["issue", "issues"], volume: ["volume", "volumes"], chapter: ["chapter", "chapters"] };
+// Comics were removed from the app in v34. Saved comic records (type "COMIC") are kept as they are: hidden, still synced
+// and backed up, never deleted. These constants only validate them in backups and draw their covers.
+const COMIC_UNITS = { issue: 1, volume: 1, chapter: 1 };
 const COMIC_MAX = 5000;
-const COMIC_STATUS = [["WANT", "Want to read"], ["READING", "Reading"], ["COMPLETED", "Completed"], ["ON_HOLD", "On hold"], ["DROPPED", "Dropped"]];
-const COMIC_KINDS = [["all", "All"], ["graphic novels", "Graphic novels"], ["manga", "Manga"], ["comics", "Comics"]];
 const comicCover = (w) => (w.coverId && /^\d{1,12}$/.test(String(w.coverId)) ? `https://covers.openlibrary.org/b/id/${w.coverId}-M.jpg` : "");
-const comicStatus = (st) => (!st ? null : st.status === "WATCHING" ? "READING" : st.status === "NOT_STARTED" ? (st.watchlist ? "WANT" : null) : st.status);
-const unitWord = (w, n) => COMIC_UNITS[w.unit || "issue"][n === 1 ? 0 : 1];
-const comicReads = (id) => activeEvents(id).filter((e) => /^cu:\d+$/.test(e.episodeId || ""));
-const comicUnitsRead = (id) => new Set(comicReads(id).map((e) => +e.episodeId.slice(3)));
-const comicsLib = () => Object.keys(S.states).filter((id) => S.works[id] && S.works[id].type === "COMIC").map((id) => ({ w: S.works[id], st: S.states[id], read: comicUnitsRead(id) }));
-function comicProgressText(w, read) {
-  const n = read.size, top = n ? Math.max(...read) : 0;
-  if (!n) return w.totalUnits ? `0 of ${w.totalUnits} ${unitWord(w, w.totalUnits)}` : "Nothing read yet";
-  return w.totalUnits ? `${n} of ${w.totalUnits} ${unitWord(w, w.totalUnits)} read` : `${n} ${unitWord(w, n)} read${top !== n ? ` (up to #${top})` : ""}`;
-}
-/** Sets a comic's reading status. Want to read = on your list, not started. Anything else takes it off that list. */
-function setComicStatus(id, v) {
-  const existed = !!S.states[id], st = ensureState(id), prev = { status: st.status, watchlist: st.watchlist };
-  const status = v === "WANT" ? "NOT_STARTED" : v === "READING" ? "WATCHING" : v, wl = v === "WANT";
-  const u1 = st.status !== status ? setField(id, "status", status) : null, u2 = !!st.watchlist !== wl ? setField(id, "watchlist", wl) : null;
-  Persist.touch(id);
-  return () => { if (!existed) { removeInternal(id); Persist.touch(id); return; } if (u2) u2(); if (u1) u1(); void prev; };
-}
-/** Marks issues/volumes as read. Already-read ones are left alone. Reaching the last one sets Completed. */
-function addComicReads(id, units, dateIso) {
-  const w = S.works[id], existed = !!S.states[id], st = ensureState(id), have = comicUnitsRead(id), t = now();
-  const prev = { status: st.status, statusAt: st.statusAt, watchlist: st.watchlist, watchlistAt: st.watchlistAt };
-  const add = units.filter((n) => Number.isInteger(n) && n >= 1 && n <= COMIC_MAX && !have.has(n));
-  const made = add.map((n, i) => {
-    const e = { id: uuid(), workId: id, episodeId: "cu:" + n, watchedAt: dateIso ? atFor(dateIso) : t, watchedDate: dateIso || null, isRewatch: false, source: null, createdAt: t + i, deletedAt: null, deviceId: DEVICE };
-    S.events[e.id] = e; return e;
-  });
-  const done = w.totalUnits && [...have, ...add].filter((n) => n <= w.totalUnits).length >= w.totalUnits;
-  if (made.length && (st.status === "NOT_STARTED" || (done && st.status !== "COMPLETED"))) { st.status = done ? "COMPLETED" : "WATCHING"; st.statusAt = t; }
-  if (done && st.watchlist) { st.watchlist = false; st.watchlistAt = t; }
-  Persist.touch(id);
-  const undo = () => {
-    for (const e of made) S.events[e.id] = { ...e, deletedAt: now() };
-    if (!existed) removeInternal(id);
-    else { const s2 = S.states[id]; if (s2) { if (s2.status !== prev.status) { s2.status = prev.status; s2.statusAt = now(); } if (!!s2.watchlist !== !!prev.watchlist) { s2.watchlist = prev.watchlist; s2.watchlistAt = now(); } } }
-    Persist.touch(id);
-  };
-  undo.count = made.length; undo.done = !!done;
-  return undo;
-}
-function unreadComic(id, n) {
-  const hits = comicReads(id).filter((e) => e.episodeId === "cu:" + n);
-  hits.forEach((e) => { S.events[e.id] = { ...e, deletedAt: now() }; });
-  Persist.touch(id);
-  return () => { hits.forEach((e) => { S.events[e.id] = { ...e, deletedAt: null }; }); Persist.touch(id); };
-}
-/** Open Library search. Called only when you press Search (never per keystroke), to stay well inside its rate limit. */
-const OpenLibrary = {
-  last: 0,
-  async search(q, by, kind) {
-    const wait = 1100 - (Date.now() - this.last); if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    this.last = Date.now();
-    const u = new URL("https://openlibrary.org/search.json");
-    u.searchParams.set(by === "creator" ? "author" : "title", q.trim().slice(0, 100));
-    u.searchParams.set("subject", kind === "all" ? "comics" : kind);
-    u.searchParams.set("fields", "key,title,author_name,first_publish_year,cover_i,publisher,number_of_pages_median");
-    u.searchParams.set("limit", "24");
-    let res; const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 12000);
-    try { res = await fetch(u, { headers: { Accept: "application/json" }, signal: ctrl.signal }); } catch { throw { code: navigator.onLine === false ? "offline" : "server" }; } finally { clearTimeout(t); }
-    if (res.status === 429) throw { code: "ratelimited" };
-    if (!res.ok) throw { code: "server" };
-    const j = await res.json();
-    return (j.docs || []).filter((d) => /^\/works\/OL\d+W$/.test(d.key || "") && d.title).map((d) => ({
-      key: "ol:" + d.key.slice(7), olKey: d.key.slice(7), title: String(d.title).slice(0, 300), year: Number.isInteger(d.first_publish_year) ? d.first_publish_year : null,
-      creators: (d.author_name || []).slice(0, 4).map((x) => String(x).slice(0, 120)), publisher: d.publisher && d.publisher[0] ? String(d.publisher[0]).slice(0, 120) : null,
-      coverId: Number.isInteger(d.cover_i) && d.cover_i > 0 ? d.cover_i : null }));
-  },
-};
-function comicMessage(code) {
-  return code === "offline" ? "You're offline. Your comics are still here; search needs a connection."
-    : code === "ratelimited" ? "Open Library asked us to slow down. Try again in a minute." : "Open Library didn't answer. Try again, or add the comic manually.";
-}
-function comicTile(w, read) {
-  const st = S.states[w.id], cs = comicStatus(st), lab = COMIC_STATUS.find(([k]) => k === cs);
-  return `<article class="dtile ctile"><button class="dtile-open" data-act="cm-open" data-id="${esc(w.id)}" aria-label="Open ${esc(w.title)}${lab ? ", " + lab[1] : ""}, ${esc(comicProgressText(w, read))}">
-    ${poster(w)}<span class="dtile-meta"><span class="t">${esc(w.title)}</span>
-    <span class="sub">${(w.creators || []).length ? esc(w.creators.slice(0, 2).join(", ")) : w.year ? `<span class="num">${w.year}</span>` : "Comic"}</span>
-    <span class="lang">${esc(comicProgressText(w, read))}</span>${lab ? `<span class="pill cpill">${esc(lab[1])}</span>` : ""}${st && st.interest === "NOT_INTERESTED" ? `<span class="pill">Not interested</span>` : ""}</span></button></article>`;
-}
-function viewComics() {
-  if (UI.comic) return comicDetail(UI.comic);
-  const c = UI.cm;
-  let h = topbar("Comics", `<button class="btn" data-act="cm-manual">Add manually</button>`) + banners();
-  h += `<section class="card panel" aria-labelledby="cm-find-h"><h3 id="cm-find-h" style="margin:0">Find comics, manga and graphic novels</h3>
-    <div class="cm-search"><label class="sr" for="cm-q">Search Open Library</label><input id="cm-q" class="input" type="search" placeholder="${c.by === "creator" ? "Writer or artist" : "Title"}" value="${esc(c.q)}" data-input="cm-q" autocomplete="off" enterkeyhint="search">
-      <button class="btn primary" data-act="cm-search" ${c.loading ? "disabled" : ""}>${c.loading ? "Searching…" : "Search"}</button></div>
-    <div class="seg" role="group" aria-label="Search by">${[["title", "Title"], ["creator", "Creator"]].map(([k, l]) => `<button data-act="cm-by" data-v="${k}" aria-pressed="${c.by === k}">${l}</button>`).join("")}</div>
-    <div class="wrap-chips" role="group" aria-label="Kind">${COMIC_KINDS.map(([k, l]) => `<button class="chip" data-act="cm-kind" data-v="${k}" aria-pressed="${c.kind === k}">${l}</button>`).join("")}</div>
-    ${c.err ? `<p class="small" role="alert" style="margin:0">${esc(comicMessage(c.err))}</p>` : ""}
-    ${c.results ? (c.results.length ? `<div class="dgrid">${c.results.map((r) => { const have = S.works[r.key] && S.states[r.key];
-      return `<article class="dtile ctile">${poster({ id: r.key, type: "COMIC", title: r.title, year: r.year, coverId: r.coverId })}
-        <span class="dtile-meta"><span class="t">${esc(r.title)}</span><span class="sub">${esc([r.creators.slice(0, 2).join(", "), r.year].filter(Boolean).join(" · ") || "Comic")}</span></span>
-        <div class="ctile-acts">${have ? `<button class="btn" data-act="cm-open" data-id="${esc(r.key)}">Open</button>` : `<button class="btn primary" data-act="cm-add" data-key="${esc(r.key)}" aria-label="Add ${esc(r.title)} to Want to read">Want to read</button><button class="btn ghost" data-act="cm-add-open" data-key="${esc(r.key)}" aria-label="Add ${esc(r.title)} and open it">Add</button>`}</div></article>`; }).join("")}</div>`
-      : `<p class="small muted" style="margin:0">No matches on Open Library. Try another spelling, a different kind, or add it manually.</p>`) : ""}
-    <p class="tiny muted" style="margin:0">Search results from <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> (Internet Archive). Issue counts aren't in their data, so you set them yourself.</p></section>`;
-  const all = comicsLib(), q = (c.lq || "").trim().toLowerCase();
-  const counts = Object.fromEntries(COMIC_STATUS.map(([k]) => [k, all.filter((x) => comicStatus(x.st) === k).length]));
-  const list = all.filter((x) => (c.status === "all" || (c.status === "INTERESTED" ? x.st.interest === "INTERESTED" : c.status === "NOT_INTERESTED" ? x.st.interest === "NOT_INTERESTED" : comicStatus(x.st) === c.status))
-    && (!q || x.w.title.toLowerCase().includes(q) || (x.w.creators || []).some((n) => n.toLowerCase().includes(q)))).sort((a, b) => (b.st.statusAt || 0) - (a.st.statusAt || 0) || a.w.title.localeCompare(b.w.title));
-  h += `<section aria-labelledby="cm-mine-h" style="display:grid;gap:12px"><div class="section-head"><h2 id="cm-mine-h" style="flex:1;margin:0">Your comics <span class="muted num" style="font-weight:500">${all.length}</span></h2></div>
-    <div class="chips" role="group" aria-label="Filter your comics">${[["all", "All", all.length], ...COMIC_STATUS.map(([k, l]) => [k, l, counts[k]]), ["INTERESTED", "Interested"], ["NOT_INTERESTED", "Not interested"]]
-      .map(([k, l, n]) => `<button class="chip" data-act="cm-status-filter" data-v="${k}" aria-pressed="${c.status === k}">${l}${n != null ? ` <span class="num muted">${n}</span>` : ""}</button>`).join("")}</div>
-    ${all.length > 6 ? `<div><label class="sr" for="cm-lq">Filter by title or creator</label><input id="cm-lq" class="input" type="search" placeholder="Filter by title or creator" value="${esc(c.lq || "")}" data-input="cm-lq"></div>` : ""}
-    ${list.length ? `<div class="dgrid">${list.map((x) => comicTile(x.w, x.read)).join("")}</div>`
-      : all.length ? `<p class="small muted">No comics match this filter.</p>` : emptyBlock("No comics yet", "Search above or add one manually. Reading progress is kept separately from your movies and series.", `<button class="btn primary" data-act="cm-manual">Add a comic</button>`)}</section>`;
-  return h;
-}
-function comicDetail(id) {
-  const w = S.works[id], st = S.states[id];
-  if (!w || w.type !== "COMIC") return `${backBar()}${emptyBlock("This comic isn't here anymore", "It may have been removed on another device.", `<button class="btn" data-act="back">Back</button>`)}`;
-  const read = comicUnitsRead(id), cs = comicStatus(st), top = read.size ? Math.max(...read) : 0, nextN = w.totalUnits ? [...Array(w.totalUnits).keys()].map((i) => i + 1).find((n) => !read.has(n)) || null : top + 1;
-  const reads = comicReads(id).sort((a, b) => +b.episodeId.slice(3) - +a.episodeId.slice(3));
-  const olUrl = w.provider === "openlibrary" && /^OL\d+W$/.test(w.providerId || "") ? safeUrl(`https://openlibrary.org/works/${w.providerId}`, ["openlibrary.org"]) : "";
-  const pct = w.totalUnits ? Math.min(100, Math.round((read.size / w.totalUnits) * 100)) : null, U = unitWord(w, 1);
-  return `${backBar()}<div class="cm-page"><div class="cm-head">${poster(w, 'style="width:132px"')}<div style="display:grid;gap:6px;min-width:0">
-      <h1 style="margin:0;overflow-wrap:anywhere">${esc(w.title)}</h1>
-      <div class="small muted">${esc([(w.creators || []).join(", "), w.publisher, w.year].filter(Boolean).join(" · ") || "Comic")}</div>
-      <div class="wrap-chips">${cs ? `<span class="pill cpill">${esc(COMIC_STATUS.find(([k]) => k === cs)[1])}</span>` : ""}<span class="pill">${esc(comicProgressText(w, read))}</span></div>
-      <div class="wrap-chips"><button class="btn ghost" data-act="cm-edit" data-id="${esc(id)}">Edit details</button>${olUrl ? `<a class="btn ghost" href="${esc(olUrl)}" target="_blank" rel="noopener">Open Library page</a>` : ""}</div></div></div>
-    <section class="card panel" aria-labelledby="cm-prog-h"><h3 id="cm-prog-h" style="margin:0">Reading progress</h3>
-      ${pct != null ? `<div class="cm-bar" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="${w.totalUnits}" aria-valuenow="${read.size}"><span style="width:${pct}%"></span></div>` : ""}
-      <p class="small muted" style="margin:0">Separate from your watch history. ${w.totalUnits ? "" : `Set the number of ${unitWord(w, 2)} in Edit details to track completion.`}</p>
-      <div class="cm-prog"><div class="field" style="margin:0"><label for="cm-date">Read on (optional)</label><input id="cm-date" class="input" type="date" value="${esc(UI.cm.date || "")}" max="${today()}" data-input="cm-date"></div>
-        ${nextN ? `<button class="btn primary" data-act="cm-next" data-id="${esc(id)}" data-n="${nextN}">Mark ${esc(U)} ${nextN} read</button>` : `<span class="small">All ${w.totalUnits} ${esc(unitWord(w, 2))} read.</span>`}</div>
-      <div class="cm-prog"><div class="field" style="margin:0"><label for="cm-to">Read up to ${esc(U)}</label><input id="cm-to" class="input" inputmode="numeric" maxlength="5" value="${esc(UI.cm.to || "")}" data-input="cm-to" placeholder="${w.totalUnits || 10}"></div>
-        <button class="btn" data-act="cm-upto" data-id="${esc(id)}">Mark read</button></div>
-      ${reads.length ? `<details><summary class="small">Reading history (${reads.length})</summary><ul class="cm-hist">${reads.slice(0, 200).map((e) => `<li><span>${esc(U[0].toUpperCase() + U.slice(1))} ${+e.episodeId.slice(3)}</span><span class="muted small">${e.watchedDate ? esc(fmtDate(e.watchedDate)) : "no date"}</span><button class="link-btn small" data-act="cm-unread" data-id="${esc(id)}" data-n="${+e.episodeId.slice(3)}" aria-label="Mark ${esc(U)} ${+e.episodeId.slice(3)} unread">Unmark</button></li>`).join("")}</ul></details>` : ""}
-    </section>
-    <section class="card panel" aria-label="Your comic settings">
-      <div class="field"><span style="font-weight:600">Status</span><div class="seg" role="group" aria-label="Reading status">
-        ${COMIC_STATUS.map(([k, l]) => `<button data-act="cm-status" data-id="${esc(id)}" data-v="${k}" aria-pressed="${cs === k}">${l}</button>`).join("")}</div></div>
-      ${st ? `<div class="field"><span style="font-weight:600">Interest</span><div class="wrap-chips" role="group" aria-label="Interest">
-        ${Object.entries(INTEREST).map(([k, l]) => `<button class="chip" data-act="set-interest" data-id="${esc(id)}" data-v="${k}" aria-pressed="${st.interest === k}">${l}</button>`).join("")}</div></div>
-      <div class="field"><span style="font-weight:600">Your rating <span class="muted" style="font-weight:500">${st.rating ? `· ${st.rating}/10` : "· none"}</span></span>
-        <div class="rating" role="group" aria-label="Private rating from 1 to 10">${Array.from({ length: 10 }, (_, i) => i + 1).map((n) => `<button class="${st.rating && n <= st.rating ? "on" : ""}" data-act="set-rating" data-id="${esc(id)}" data-v="${n}" aria-label="${n} out of 10" aria-pressed="${st.rating === n}">${n}</button>`).join("")}
-        ${st.rating ? `<button style="width:auto;padding:0 10px" data-act="set-rating" data-id="${esc(id)}" data-v="0">Clear</button>` : ""}</div></div>
-      <div class="field"><label for="notes">Private notes</label><textarea id="notes" class="input" data-input="notes" data-id="${esc(id)}" placeholder="Only you can see this">${esc(st.notes || "")}</textarea><div id="notes-actions" class="small muted">Saves when you leave the box.</div></div>
-      <button class="btn ghost danger" data-act="cm-remove" data-id="${esc(id)}">Remove from comics</button>` : `<p class="small muted" style="margin:0">Pick a status to save it. Nothing is shared.</p>`}
-    </section></div>`;
-}
-function comicForm(m) {
-  const f = m.f, e = m.errs || {};
-  const fld = (k, l, attrs = "") => `<div class="field"><label for="cmf-${k}">${l}</label><input id="cmf-${k}" class="input ${e[k] ? "invalid" : ""}" data-input="cmf" data-k="${k}" value="${esc(f[k] || "")}" ${attrs}>${e[k] ? `<div class="err small" role="alert">${esc(e[k])}</div>` : ""}</div>`;
-  return `<h2 id="m-title">${m.editId ? "Edit comic" : "Add a comic"}</h2>
-    ${fld("title", "Title", 'maxlength="300" autofocus')}${fld("creators", "Writers and artists (comma separated)", 'maxlength="400"')}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${fld("publisher", "Publisher", 'maxlength="120"')}${fld("year", "Year", 'inputmode="numeric" maxlength="4"')}</div>
-    <div class="field"><span style="font-weight:600">Track by</span><div class="seg" role="group" aria-label="Track by">${Object.keys(COMIC_UNITS).map((u) => `<button data-act="cmf-unit" data-v="${u}" aria-pressed="${(f.unit || "issue") === u}">${u[0].toUpperCase() + u.slice(1)}s</button>`).join("")}</div></div>
-    ${fld("total", `Number of ${COMIC_UNITS[f.unit || "issue"][1]} (optional)`, 'inputmode="numeric" maxlength="4"')}
-    <div class="actions"><button class="btn ghost" data-act="modal-close">Cancel</button><button class="btn primary" data-act="cmf-save">${m.editId ? "Save" : "Add comic"}</button></div>`;
-}
-function comicFormCheck(f) {
-  const errs = {}, title = (f.title || "").trim(), year = (f.year || "").trim(), total = (f.total || "").trim();
-  if (!title) errs.title = "Enter a title.";
-  if (year && !(/^\d{4}$/.test(year) && +year >= 1800 && +year <= new Date().getFullYear() + 2)) errs.year = "Use a four-digit year.";
-  if (total && !(/^\d{1,4}$/.test(total) && +total >= 1 && +total <= COMIC_MAX)) errs.total = `Use a number from 1 to ${COMIC_MAX}.`;
-  return { errs, val: { title, year: year ? +year : null, totalUnits: total ? +total : null, unit: COMIC_UNITS[f.unit] ? f.unit : "issue",
-    publisher: (f.publisher || "").trim() || null, creators: (f.creators || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12) } };
-}
-function addComicFromResult(r) {
-  if (S.works[r.key]) return r.key;
-  const t = now();
-  S.works[r.key] = { id: r.key, type: "COMIC", isAnime: false, title: r.title, originalTitle: null, year: r.year, overview: null, posterPath: null, backdropPath: null, genres: [], originalLanguage: null,
-    countries: [], runtimeMinutes: null, releaseDate: null, seriesStatus: null, provider: "openlibrary", providerId: r.olKey, isManual: false, fetchedAt: t, createdAt: t, updatedAt: t,
-    creators: r.creators, publisher: r.publisher, coverId: r.coverId, unit: /manga/i.test(UI.cm.kind) ? "volume" : "issue", totalUnits: null };
-  return r.key;
-}
-function openComic(id) { Nav.detail(id); UI.comic = id; UI.cm.to = ""; render(); window.scrollTo(0, 0); }
 /** MyAnimeList (official API v2 through the site's relay, which holds the Client ID). Matching is by stable IDs only:
  *  Wikidata links the TMDB ID to the MyAnimeList ID. Titles are never matched by name; if there is no confirmed link,
  *  you can pick the entry yourself from a MAL search (remembered on this device). MAL data is kept in memory only. */
@@ -3130,7 +2950,6 @@ function renderModal() {
   else if (m.type === "disc-filters") body = discFilters(m);
   else if (m.type === "watch") body = watchSheet(m);
   else if (m.type === "series-watched") body = seriesWatchedSheet(m);
-  else if (m.type === "comic-form") body = comicForm(m);
   else if (m.type === "add-eps") body = `<h2 id="m-title">Add episodes</h2>
       <div class="field"><label for="ae-s">Season (0 for specials)</label><input id="ae-s" class="input" inputmode="numeric" value="${esc(m.season)}" data-input="ae-s"></div>
       <div class="field"><label for="ae-c">How many episodes</label><input id="ae-c" class="input" inputmode="numeric" value="${esc(m.count)}" data-input="ae-c"></div>
@@ -3426,7 +3245,7 @@ function render() {
   const keepId = active && active.id && main.contains(active) ? active.id : active && active.closest && active.closest("#overlay") && active.id ? active.id : null;
   const sel = keepId && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
   renderNav();
-  main.innerHTML = UI.detail ? viewDetail(UI.detail) : ({ home: viewHome, discover: viewDiscover, library: viewLibrary, comics: viewComics, calendar: viewCalendar, profile: viewProfile }[UI.tab])();
+  main.innerHTML = UI.detail ? viewDetail(UI.detail) : ({ home: viewHome, discover: viewDiscover, library: viewLibrary, calendar: viewCalendar, profile: viewProfile }[UI.tab])();
   renderModal();
   if (document.getElementById("gsi-btn")) Gsi.mount();
   if (keepId) {
@@ -3465,9 +3284,8 @@ window.addEventListener("popstate", (ev) => {
   if (UI.modal) { UI.modal = null; render(); Nav.skip = true; history.go(1); return; } // Back closes the dialog only
   const s = ev.state && ev.state.rn ? ev.state : { lvl: 0, tab: "home" };
   UI.menu = null;
-  if (s.detail && S.works[s.detail] && S.works[s.detail].type === "COMIC") { UI.tab = s.tab; UI.detail = null; UI.comic = s.detail; render(); }
-  else if (s.detail) { UI.tab = s.tab; UI.comic = null; if (UI.detail !== s.detail) openDetail(s.detail, true); }
-  else { if (UI.tab !== s.tab || UI.detail || UI.comic) go(s.tab, true); }
+  if (s.detail && S.works[s.detail] && S.works[s.detail].type !== "COMIC") { UI.tab = s.tab; if (UI.detail !== s.detail) openDetail(s.detail, true); }
+  else { if (UI.tab !== s.tab || UI.detail) go(s.tab, true); }
   requestAnimationFrame(() => window.scrollTo(0, s.y || 0));
 });
 /** Back to the plain Discover page: no search, filters, "See all" or spelling correction. */
@@ -3478,7 +3296,7 @@ function go(tab, fromHistory) {
   // Tapping Discover while already on it (not on a title) clears the search and shows the normal Discover page.
   if (!fromHistory && tab === "discover" && UI.tab === "discover" && !UI.detail && !discIsHome()) discReset();
   if (!fromHistory) Nav.tab(tab);
-  UI.tab = tab; UI.detail = null; UI.comic = null; UI.menu = null;
+  UI.tab = tab; UI.detail = null; UI.menu = null;
   render(); window.scrollTo(0, 0);
   if (tab === "discover" && Catalog.status() === "ready" && (discIsHome() || (!UI.disc.items.length && !UI.disc.loading))) discoverReload(false);
 }
@@ -3516,7 +3334,7 @@ window.addEventListener("online", () => { const id = UI.detail; if (id && EpLoad
 // ======================================================================
 const act = {
   tab: (d) => go(d.id),
-  back: () => { if (Nav.st() && Nav.st().detail) { history.back(); return; } UI.detail = null; UI.comic = null; UI.menu = null; render(); },
+  back: () => { if (Nav.st() && Nav.st().detail) { history.back(); return; } UI.detail = null; UI.menu = null; render(); },
   open: (d) => openDetail(d.id),
   "remove-demo": () => confirmDlg("Remove demo titles?", `<p style="margin:0">Deletes the made-up demo titles added by an earlier version, with their watch records. Your own titles are not touched.</p>`, "Remove demo titles", () => {
     for (const w of Object.values(S.works).filter((w) => w.demo)) { removeInternal(w.id); dropWork(w.id); Persist.touch(w.id); }
@@ -3758,61 +3576,12 @@ const act = {
   },
   "wl-review": () => {
     const ids = staleWatchlist();
-    openModal({ type: "confirm", title: `Remove ${ids.length} watched movie${ids.length > 1 ? "s" : ""} from your watchlist?`,
+    openModal({ type: "confirm", title: `Remove ${ids.length} watched title${ids.length > 1 ? "s" : ""} from your watchlist?`,
       body: `<p class="small muted" style="margin:0">Nothing else changes: watch history, ratings and notes stay. You can add any of them back later.</p>
         <ul class="small" style="margin:6px 0 0;padding-left:18px;max-height:40vh;overflow:auto">${ids.map((id) => `<li>${esc(S.works[id].title)}${S.works[id].year ? ` (${S.works[id].year})` : ""}</li>`).join("")}</ul>`,
       ok: `Remove ${ids.length}`, onOk: () => { const us = ids.map((id) => setField(id, "watchlist", false)); toast(`Removed ${ids.length} from watchlist`, () => { us.forEach((u) => u()); render(); }); } });
   },
   "rel-retry": (d) => Related.retry(d.k),
-  "cm-by": (d) => { UI.cm.by = d.v; render(); },
-  "cm-kind": (d) => { UI.cm.kind = d.v; render(); if (UI.cm.q.trim().length >= 2) act["cm-search"](); },
-  "cm-search": async () => {
-    const c = UI.cm; if (c.loading) return;
-    if (c.q.trim().length < 2) { c.err = null; c.results = null; render(); return; }
-    c.loading = true; c.err = null; render();
-    try { c.results = await OpenLibrary.search(c.q, c.by, c.kind); } catch (e) { c.err = (e && e.code) || "server"; }
-    c.loading = false; render();
-  },
-  "cm-add": (d) => { const r = (UI.cm.results || []).find((x) => x.key === d.key); if (!r) return; const id = addComicFromResult(r); const u = setComicStatus(id, "WANT"); render(); toast(`${r.title} added to Want to read`, () => { u(); render(); }); },
-  "cm-add-open": (d) => { const r = (UI.cm.results || []).find((x) => x.key === d.key); if (!r) return; const id = addComicFromResult(r); ensureState(id); Persist.touch(id); openComic(id); },
-  "cm-open": (d) => openComic(d.id),
-  "cm-status-filter": (d) => { UI.cm.status = d.v; render(); },
-  "cm-status": (d) => { const u = setComicStatus(d.id, d.v); render(); toast(`${COMIC_STATUS.find(([k]) => k === d.v)[1]}${d.v === "WANT" ? "" : ""}`, () => { u(); render(); }); },
-  "cm-next": (d) => { const n = +d.n, w = S.works[d.id], dt = validISO(UI.cm.date || "") && UI.cm.date <= today() ? UI.cm.date : null; const u = addComicReads(d.id, [n], dt); render();
-    toast(`${unitWord(w, 1)[0].toUpperCase() + unitWord(w, 1).slice(1)} ${n} read${u.done ? " · Completed" : ""}`, () => { u(); render(); }); },
-  "cm-upto": (d) => {
-    const w = S.works[d.id], n = +(UI.cm.to || 0), dt = validISO(UI.cm.date || "") && UI.cm.date <= today() ? UI.cm.date : null;
-    if (!(n >= 1 && n <= (w.totalUnits || COMIC_MAX))) { toast(w.totalUnits ? `Enter a number from 1 to ${w.totalUnits}.` : `Enter a number from 1 to ${COMIC_MAX}.`); return; }
-    const missing = [...Array(n).keys()].map((i) => i + 1).filter((i) => !comicUnitsRead(d.id).has(i));
-    if (!missing.length) { toast(`Already read up to ${n}.`); return; }
-    const doIt = () => { const u = addComicReads(d.id, missing, dt); UI.cm.to = ""; closeModal(); toast(`${u.count} ${unitWord(w, u.count)} marked read${u.done ? " · Completed" : ""}`, () => { u(); render(); }); };
-    if (missing.length <= 5) doIt();
-    else openModal({ type: "confirm", title: `Mark ${missing.length} ${unitWord(w, 2)} read?`, ok: "Mark read", onOk: doIt,
-      body: `<p style="margin:0">${esc(unitWord(w, 2)[0].toUpperCase() + unitWord(w, 2).slice(1))} ${missing.length === n ? `1–${n}` : `up to ${n} that you haven't marked`} will be recorded${dt ? ` as read on ${esc(fmtDate(dt))}` : " without a read date"}. You can undo this.</p>` });
-  },
-  "cm-unread": (d) => { const u = unreadComic(d.id, +d.n); render(); toast(`${unitWord(S.works[d.id], 1)} ${d.n} unmarked`, () => { u(); render(); }); },
-  "cm-remove": (d) => { const w = S.works[d.id];
-    openModal({ type: "confirm", title: `Remove ${w.title}?`, ok: "Remove", danger: true, body: `<p style="margin:0">Its status, rating, notes and reading history are removed from your comics. You can undo right after.</p>`,
-      onOk: () => { const u = removeFromLibrary(d.id); UI.comic = null; closeModal(); if (Nav.st() && Nav.st().detail) history.back(); toast("Removed from comics", () => { u(); render(); }); } }); },
-  "cm-manual": () => openModal({ type: "comic-form", f: { unit: "issue" }, errs: {} }),
-  "cm-edit": (d) => { const w = S.works[d.id]; openModal({ type: "comic-form", editId: d.id, errs: {}, f: { title: w.title, creators: (w.creators || []).join(", "), publisher: w.publisher || "", year: w.year ? String(w.year) : "", unit: w.unit || "issue", total: w.totalUnits ? String(w.totalUnits) : "" } }); },
-  "cmf-unit": (d) => { UI.modal.f.unit = d.v; render(); },
-  "cmf-save": () => {
-    const m = UI.modal, { errs, val } = comicFormCheck(m.f);
-    if (Object.keys(errs).length) { m.errs = errs; render(); return; }
-    const t = now();
-    if (m.editId) {
-      const w = S.works[m.editId], before = { ...w };
-      if (val.totalUnits && comicUnitsRead(m.editId).size && Math.max(...comicUnitsRead(m.editId)) > val.totalUnits) { m.errs = { total: `You've already marked ${unitWord(w, 1)} ${Math.max(...comicUnitsRead(m.editId))} read. Unmark it first or use a larger number.` }; render(); return; }
-      Object.assign(w, val, { updatedAt: t }); Persist.touch(m.editId); closeModal();
-      toast("Details saved", () => { S.works[m.editId] = { ...before, updatedAt: now() }; Persist.touch(m.editId); render(); });
-    } else {
-      const id = "manual:" + uuid();
-      S.works[id] = { id, type: "COMIC", isAnime: false, originalTitle: null, overview: null, posterPath: null, backdropPath: null, genres: [], originalLanguage: null, countries: [], runtimeMinutes: null,
-        releaseDate: null, seriesStatus: null, provider: null, providerId: null, isManual: true, fetchedAt: 0, createdAt: t, updatedAt: t, coverId: null, ...val };
-      setComicStatus(id, "WANT"); closeModal(); openComic(id); toast(`${val.title} added to Want to read`);
-    }
-  },
   "mal-search": (d) => { UI.malSearch = d.id; Related.retry("malsearch:" + d.id); },
   "mal-pick": (d) => { if (/^\d{1,7}$/.test(d.mal)) { MAL.pick(d.id, d.mal); UI.malSearch = null; toast("MyAnimeList match saved on this device"); render(); } },
   "mal-unpick": (d) => { MAL.pick(d.id, null); UI.malSearch = d.id; Related.retry("malsearch:" + d.id); },
@@ -3916,7 +3685,6 @@ document.addEventListener("click", (ev) => {
 });
 document.addEventListener("keydown", (ev) => {
   const m = UI.modal;
-  if (ev.key === "Enter" && ev.target.id === "cm-q") { ev.preventDefault(); act["cm-search"](); return; }
   if (m && m.type === "watch") {
     if (ev.key === "Escape" && m.cal.open) { ev.preventDefault(); m.cal.open = false; render(); document.getElementById("wd-toggle")?.focus(); return; }
     if (ev.key === "Enter" && ev.target.id === "wd-input") { ev.preventDefault(); commitTypedDate(m); render(); return; }
@@ -3940,11 +3708,6 @@ document.addEventListener("input", (ev) => {
   const m = UI.modal;
   if (k === "disc-q") { UI.disc.q = el.value; UI.disc.seeTitle = null; UI.disc.exact = false; discoverReload(true); if (Catalog.status() !== "ready") render(); }
   else if (k === "lib-q") { UI.lib.q = el.value; render(); }
-  else if (k === "cm-q") UI.cm.q = el.value;
-  else if (k === "cm-lq") { UI.cm.lq = el.value; render(); }
-  else if (k === "cm-date") UI.cm.date = el.value;
-  else if (k === "cm-to") UI.cm.to = el.value.replace(/\D/g, "").slice(0, 5);
-  else if (k === "cmf") m.f[el.dataset.k] = el.value;
   else if (k === "lib-sort") { UI.lib.sort = el.value; render(); }
   else if (k === "mf") m.f[el.dataset.k] = el.value;
   else if (k === "link-q") { m.q = el.value; clearTimeout(linkTimer); linkTimer = setTimeout(linkSearch, 400); }
@@ -4023,7 +3786,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
         st.status = "WATCHING"; st.statusAt = now(); st.deviceId = DEVICE; Persist.touch(id);
       }
     }
-    if (resumed && resumed.detail && S.works[resumed.detail]) { if (S.works[resumed.detail].type === "COMIC") { UI.comic = resumed.detail; render(); } else openDetail(resumed.detail, true); }
+    if (resumed && resumed.detail && S.works[resumed.detail] && S.works[resumed.detail].type !== "COMIC") openDetail(resumed.detail, true);
     if ((storage.get("reelnest.tmdbKey") || storage.get("reelnest.tmdbRelay")) && !storage.get("reelnest.tmdbAt") && Sync.catalogMode() === "on") { storage.set("reelnest.tmdbAt", String(now())); Sync.markMeta(); }
     if (CloudCfg.configured()) { await Sync.consumeRedirect(); if (Sync.active()) Sync.run(); render(); }
   });
@@ -4044,7 +3807,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 })();
 
 // Exposed for automated tests only.
-window.__reelnest = { comicsLib, comicUnitsRead, addComicReads, setComicStatus, MAL, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
+window.__reelnest = { MAL, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
 </script>
 </body>
 </html>
