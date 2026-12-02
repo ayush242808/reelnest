@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dmSokt1VFLNksq6yrOpnMJ9shv0JuNpNfp4etLJ2lcs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s25YnE3rOb1YZdq0tsOL7Atcxf8TJ0wRlqXa9huHPXc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -383,7 +383,49 @@ details summary { cursor: pointer; font-weight: 600; }
 .dtile-eye[disabled] { opacity: .7; cursor: progress; }
 .dtile-eye:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rel-sec, .mal-sec { min-width: 0; }
-.lib-switch { margin-bottom: 12px; } .lib-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Library */
+.lib-switch { margin-bottom: 14px; padding: 4px; gap: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); flex-wrap: nowrap; }
+.lib-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; padding: 10px 12px; font-size: 15px; }
+.lib-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: none; }
+.lib-switch button[aria-pressed="true"] svg { color: var(--accent); }
+.lib-tools { display: flex; gap: 10px; align-items: center; }
+.lib-tools .search { flex: 1; min-width: 0; }
+.lib-filter-btn { position: relative; width: 50px; height: 50px; flex: none; border: 1px solid var(--line); background: var(--surface); }
+.lib-filter-btn svg { width: 20px; height: 20px; }
+.lib-filter-btn.on { border-color: var(--accent); color: var(--accent); }
+.lib-filter-btn .dot { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.lib-chips { margin: 12px -16px 6px; padding: 2px 16px 8px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); align-items: center; scroll-padding-inline: 16px; }
+@media (min-width: 900px) { .lib-chips { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; } }
+.lib-chips .chip { min-height: 40px; padding: 0 14px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.lib-chips .cnt { font-size: 12px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--ink-muted); display: inline-grid; place-items: center; }
+.lib-chips .chip[aria-pressed="true"] .cnt { background: color-mix(in srgb, var(--bg) 22%, transparent); color: inherit; }
+.chip-sep { flex: none; width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.lib-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0 14px; } .lib-bar > span { flex: 1; }
+.lib-sort { position: relative; display: inline-flex; align-items: center; }
+.lib-sort select { appearance: none; -webkit-appearance: none; height: 38px; padding: 0 34px 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.lib-sort select:hover { border-color: var(--ink-muted); }
+.lib-sort svg { position: absolute; right: 12px; width: 16px; height: 16px; pointer-events: none; color: var(--ink-muted); }
+.lib-grid { gap: 22px 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ltile { position: relative; container-type: inline-size; }
+.ltile .poster { box-shadow: var(--shadow); }
+.ltile .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ltile .dtile-badge { top: 8px; left: 8px; max-width: calc(100cqw - 70px); white-space: nowrap; overflow: hidden; }
+.ltile-star { position: absolute; z-index: 3; top: 8px; right: 8px; height: 24px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800;
+  background: rgba(14, 13, 12, .62); color: #ffc46b; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ltile-prog { position: absolute; z-index: 3; left: 0; right: 0; top: calc(150cqw - 4px); height: 4px; background: rgba(0, 0, 0, .35); border-radius: 0 0 14px 14px; overflow: hidden; }
+.ltile-prog > span { display: block; height: 100%; background: var(--accent); }
+.ltile-prog.static { position: static; height: 4px; border-radius: 99px; background: var(--surface-2); margin-top: 2px; max-width: 220px; }
+.lib-rows { gap: 10px; }
+.lrow { grid-template-columns: 60px 1fr auto; gap: 14px; padding: 10px 12px 10px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.lrow:hover { background: var(--surface); border-color: var(--ink-muted); }
+.lrow-poster { width: 60px; } .lrow-poster .poster { border-radius: 10px; }
+.lrow .t { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lpill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--ink-muted); }
+.lpill.on { background: var(--accent-soft); color: var(--ink); } .lpill.on svg { color: var(--accent); }
+.lpill svg { width: 12px; height: 12px; }
+.lrow-end { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); } .lrow-end > svg { width: 18px; height: 18px; }
+.lib-star { font-weight: 800; color: var(--accent); font-size: 14px; }
 
 .mal-sec a:not(.score):not(.link-btn), .rel-sec p a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .mal-rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -517,7 +559,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=34"></script>
+<script src="config.js?v=35"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -557,7 +599,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 34; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 35; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -566,6 +608,8 @@ const storage = {
 
 // ---------- icons ----------
 const I = {
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m17.5 5.2 3.4.9-3.6 14-3.4-.9"/></svg>',
@@ -1576,13 +1620,45 @@ function renderNav() {
 
 // ---------- WATCHED ----------
 /** Everything you've watched: movies with at least one watch, series you've finished or started. Most recent first. */
+/** Status shown on a Library card: one clear label, amber for what's active. */
+function libBadge(x) {
+  const s = libStatus(x);
+  if (s === "WATCHING") return { t: "Watching", on: true, i: I.play };
+  if (s === "COMPLETED" || (x.w.type === "MOVIE" && x.movies.length)) return { t: x.w.type === "MOVIE" ? "Watched" : "Completed", on: false, i: I.check };
+  if (x.st.watchlist) return { t: "Watchlist", on: true, i: I.bookmark };
+  if (s === "ON_HOLD") return { t: "On hold", on: false, i: "" };
+  if (s === "DROPPED") return { t: "Dropped", on: false, i: "" };
+  return null;
+}
+function libProgress(x) {
+  if (x.w.type !== "SERIES" || !x.eps.length) return null;
+  const p = progressOf(x.eps, x.watched, today(), S.settings.includeSpecials);
+  return p.total ? { pct: Math.round((p.watched / p.total) * 100), text: `${p.watched}/${p.total} episodes` } : null;
+}
+function libItems(list, line2, line3) {
+  const star = (x) => (x.st.rating ? `<span class="lib-star num" aria-label="Your rating ${x.st.rating} out of 10">★ ${x.st.rating}</span>` : "");
+  if (S.settings.grid) return `<div class="grid lib-grid">${list.map((x) => {
+    const b = libBadge(x), pr = libProgress(x);
+    return `<button class="tile ltile" data-act="open" data-id="${esc(x.w.id)}" aria-label="${esc([x.w.title, x.w.year, kindLabel(x.w), b && b.t, pr && pr.text, x.st.rating && `rated ${x.st.rating}/10`].filter(Boolean).join(", "))}">
+      ${poster(x.w)}${b ? `<span class="dtile-badge ${b.on ? "on" : ""}" aria-hidden="true">${b.i}${b.t}</span>` : ""}${x.st.rating ? `<span class="ltile-star num" aria-hidden="true">★ ${x.st.rating}</span>` : ""}
+      ${pr ? `<span class="ltile-prog" aria-hidden="true"><span style="width:${pr.pct}%"></span></span>` : ""}
+      <span class="t">${esc(x.w.title)}</span><span class="tiny muted">${esc(line3 ? line3(x) : pr ? pr.text : line2(x))}</span></button>`; }).join("")}</div>`;
+  return `<div class="row-list lib-rows">${list.map((x) => {
+    const b = libBadge(x), pr = libProgress(x), l3 = line3 ? line3(x) : pr ? pr.text : "";
+    return `<button class="row lrow" data-act="open" data-id="${esc(x.w.id)}">
+      <div class="lrow-poster">${poster(x.w)}</div>
+      <div style="min-width:0;display:grid;gap:4px"><div class="t">${esc(x.w.title)}</div><div class="small muted">${esc(line2(x))}</div>
+        <div class="lrow-meta">${b ? `<span class="lpill ${b.on ? "on" : ""}">${b.i}${b.t}</span>` : ""}${l3 ? `<span class="small muted num">${esc(l3)}</span>` : ""}</div>
+        ${pr && !line3 ? `<span class="ltile-prog static" aria-hidden="true"><span style="width:${pr.pct}%"></span></span>` : ""}</div>
+      <div class="lrow-end">${star(x)}${I.chevR}</div></button>`; }).join("")}</div>`;
+}
 function watchedBody() {
   const kind = UI.watchedKind || "movie", all = library().filter((x) => x.st.interest !== "NOT_INTERESTED");
   const seen = all.filter((x) => (x.w.type === "MOVIE" && (x.movies.length || x.st.status === "COMPLETED")) || (x.w.type === "SERIES" && seriesWatched(x)));
   const groups = { movie: seen.filter((x) => x.w.type === "MOVIE" && !x.w.isAnime), series: seen.filter((x) => x.w.type === "SERIES" && !x.w.isAnime), anime: seen.filter((x) => x.w.isAnime) };
   const list = (groups[kind] || groups.movie).sort((a, b) => lastWatched(b) - lastWatched(a) || a.w.title.localeCompare(b.w.title));
-  let h = `<div class="seg" role="group" aria-label="Show watched" style="margin-bottom:12px">
-    ${[["movie", "Movies"], ["series", "Series"], ["anime", "Anime"]].map(([k, l]) => `<button data-act="wd-kind" data-v="${k}" aria-pressed="${kind === k}">${l} <span class="num">${groups[k].length}</span></button>`).join("")}</div>`;
+  let h = `<div class="chips lib-chips" role="group" aria-label="Show watched">
+    ${[["movie", "Movies"], ["series", "Series"], ["anime", "Anime"]].map(([k, l]) => `<button class="chip" data-act="wd-kind" data-v="${k}" aria-pressed="${kind === k}">${l} <span class="num cnt">${groups[k].length}</span></button>`).join("")}</div>`;
   const stale = staleWatchlist();
   if (stale.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${stale.length} watched or completed title${stale.length > 1 ? "s are" : " is"} still flagged on your watchlist. <button class="link-btn" data-act="wl-review">Review and remove</button></div>`;
   if (!list.length) return h + emptyBlock(`No watched ${{ movie: "movies", series: "series", anime: "anime" }[kind]} yet`,
@@ -1593,12 +1669,7 @@ function watchedBody() {
     const p = x.eps.length ? progressOf(x.eps, x.watched, today(), S.settings.includeSpecials) : null;
     return [x.st.status === "COMPLETED" ? "Completed" : p ? `${p.watched}/${p.total} episodes` : `${x.watched.size} episodes`, when].filter(Boolean).join(" · ");
   };
-  if (S.settings.grid) return h + `<div class="grid">${list.map((x) => `<button class="tile" data-act="open" data-id="${esc(x.w.id)}">${poster(x.w)}
-      <span class="t">${esc(x.w.title)}</span><span class="tiny muted">${esc(sub(x))}${x.st.rating ? ` · ★ ${x.st.rating}` : ""}</span></button>`).join("")}</div>`;
-  return h + `<div class="row-list">${list.map((x) => `<button class="row" style="grid-template-columns:56px 1fr auto" data-act="open" data-id="${esc(x.w.id)}">
-      <div style="width:56px">${poster(x.w)}</div>
-      <div style="min-width:0"><div class="t">${esc(x.w.title)}</div><div class="small muted">${esc([x.w.year, kindLabel(x.w)].filter(Boolean).join(" · "))}</div><div class="small muted">${esc(sub(x))}</div></div>
-      <span class="num" style="font-weight:700">${x.st.rating ? x.st.rating + "/10" : ""}</span></button>`).join("")}</div>`;
+  return h + libItems(list, (x) => [x.w.year, kindLabel(x.w)].filter(Boolean).join(" · "), sub);
 }
 
 // ---------- HOME ----------
@@ -2073,40 +2144,25 @@ function viewLibrary() {
   const niCount = all.filter((x) => x.st.interest === "NOT_INTERESTED").length;
   const watchingCount = all.filter((x) => libStatus(x) === "WATCHING" && x.st.interest !== "NOT_INTERESTED").length;
   const extra = [f.status, f.interest === "NOT_INTERESTED" ? null : f.interest, f.year, f.lang, f.country, f.genre].filter(Boolean).length;
-  h += `<div class="search"><span aria-hidden="true">${I.search}</span><label class="sr" for="lib-q">Search your library</label>
+  h += `<div class="lib-tools"><div class="search"><span aria-hidden="true">${I.search}</span><label class="sr" for="lib-q">Search your library</label>
     <input id="lib-q" class="input" type="search" placeholder="Search your library" value="${esc(f.q)}" data-input="lib-q" autocomplete="off"></div>
-    <div class="chips" style="margin-top:12px">
+    <button class="icon-btn lib-filter-btn ${extra ? "on" : ""}" data-act="lib-filters" aria-label="More filters${extra ? ` (${extra} on)` : ""}">${I.sliders}${extra ? `<span class="dot num">${extra}</span>` : ""}</button></div>
+    <div class="chips lib-chips" role="group" aria-label="Quick filters">
       ${[["all", "All"], ["movie", "Movies"], ["series", "Series"], ["anime", "Anime"]].map(([v, l]) => `<button class="chip" data-act="lib-kind" data-v="${v}" aria-pressed="${f.kind === v}">${l}</button>`).join("")}
-      <button class="chip" data-act="lib-watching" aria-pressed="${!!f.watching}">Watching <span class="num">${watchingCount}</span></button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <button class="chip" data-act="lib-watching" aria-pressed="${!!f.watching}">Watching <span class="num cnt">${watchingCount}</span></button>
       <button class="chip" data-act="lib-wl" aria-pressed="${f.watchlist}">Watchlist</button>
-      ${niCount || f.interest === "NOT_INTERESTED" ? `<button class="chip" data-act="lib-ni" aria-pressed="${f.interest === "NOT_INTERESTED"}">Not interested <span class="num">${niCount}</span></button>` : ""}
-      <button class="chip" data-act="lib-filters">${I.sliders.replace("<svg", '<svg width="18" height="18"')} Filters${extra ? ` (${extra})` : ""}</button>
+      ${niCount || f.interest === "NOT_INTERESTED" ? `<button class="chip" data-act="lib-ni" aria-pressed="${f.interest === "NOT_INTERESTED"}">Not interested <span class="num cnt">${niCount}</span></button>` : ""}
     </div>
-    <div style="display:flex;align-items:center;gap:8px;margin:2px 0 12px"><span class="small muted num" style="flex:1">${items.length} of ${all.length}</span>
-      <label class="small muted" for="lib-sort">Sort</label>
-      <select id="lib-sort" class="input" style="width:auto;min-height:40px;padding:6px 10px" data-input="lib-sort">
-        ${[["updated", "Last updated"], ["title", "Title"], ["release", "Release date"], ["rating", "My rating"]].map(([v, l]) => `<option value="${v}" ${f.sort === v ? "selected" : ""}>${l}</option>`).join("")}
-      </select></div>`;
+    <div class="lib-bar"><span class="small muted num">${items.length === all.length ? `${all.length} title${all.length === 1 ? "" : "s"}` : `${items.length} of ${all.length}`}</span>
+      <label class="lib-sort"><span class="sr">Sort by</span><select id="lib-sort" data-input="lib-sort">
+        ${[["updated", "Recently updated"], ["title", "Title A–Z"], ["release", "Release date"], ["rating", "My rating"]].map(([v, l]) => `<option value="${v}" ${f.sort === v ? "selected" : ""}>${l}</option>`).join("")}
+      </select>${I.down || ""}</label></div>`;
   const seenOnWl = staleWatchlist();
   if (f.watchlist && seenOnWl.length) h += `<div class="banner" role="note" style="margin-bottom:12px">${seenOnWl.length} watched or completed title${seenOnWl.length > 1 ? "s are" : " is"} hidden from your watchlist.
     <button class="link-btn" data-act="wl-review">Remove ${seenOnWl.length > 1 ? "them" : "it"} from the watchlist</button></div>`;
   if (!items.length) return h + emptyBlock("No titles match", "Try fewer filters.", `<button class="btn" data-act="lib-clear">Clear filters</button>`);
-  const sub = (x) => {
-    if (x.w.type === "SERIES" && x.eps.length) { const p = progressOf(x.eps, x.watched, today(), S.settings.includeSpecials); return `${p.watched}/${p.total} episodes`; }
-    if (x.w.type === "MOVIE" && x.movies.length) return `Watched ${x.movies.length}×`;
-    return STATUS[libStatus(x)];
-  };
-  if (grid) {
-    h += `<div class="grid">${items.map((x) => `<button class="tile" data-act="open" data-id="${esc(x.w.id)}">${poster(x.w)}
-      <span class="t">${esc(x.w.title)}</span><span class="tiny muted">${esc(sub(x))}${x.st.rating ? ` · ★ ${x.st.rating}` : ""}</span></button>`).join("")}</div>`;
-  } else {
-    h += `<div class="row-list">${items.map((x) => `<button class="row" style="grid-template-columns:56px 1fr auto" data-act="open" data-id="${esc(x.w.id)}">
-      <div style="width:56px">${poster(x.w)}</div>
-      <div style="min-width:0"><div class="t">${esc(x.w.title)}</div><div class="small muted">${esc([x.w.year, kindLabel(x.w), sub(x)].filter(Boolean).join(" · "))}</div>
-      <div class="meta-line"><span class="pill">${STATUS[libStatus(x)]}</span>${x.st.interest !== "UNCLASSIFIED" ? `<span class="pill">${INTEREST[x.st.interest]}</span>` : ""}${x.st.watchlist ? '<span class="pill accent">Watchlist</span>' : ""}${x.w.isManual ? `<span class="pill ${x.w.demo ? "demo" : ""}">${x.w.demo ? "Demo" : "Manual"}</span>` : ""}</div></div>
-      <span class="num" style="font-weight:700">${x.st.rating ? x.st.rating + "/10" : ""}</span></button>`).join("")}</div>`;
-  }
-  return h;
+  return h + libItems(items, (x) => [x.w.year, kindLabel(x.w)].filter(Boolean).join(" · "));
 }
 
 // ---------- CALENDAR ----------
