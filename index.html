@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FI9LZAiino9PlJSPbe+fiBB4DnfLy8L5vdU5AmiRbiA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IPrk4zeWd83Xl/ErutPiId2BD+jVwQ1XNui3TRDvuqo=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ main { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); max-width: 1120
 .topbar h1 { font-size: 30px; font-weight: 800; flex: 1; }
 .tabbar {
   position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20;
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 6px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 6px;
   background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
 }
@@ -383,6 +383,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .dtile-eye[disabled] { opacity: .7; cursor: progress; }
 .dtile-eye:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rel-sec, .mal-sec { min-width: 0; }
+.lib-switch { margin-bottom: 12px; } .lib-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .cm-search { display: flex; gap: 8px; } .cm-search .input { flex: 1; min-width: 0; }
 .ctile .poster { width: 100%; }
 .ctile-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .ctile-acts .btn { padding: 8px 12px; min-height: 40px; }
@@ -525,7 +526,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=32"></script>
+<script src="config.js?v=33"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -565,7 +566,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 32; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 33; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -1573,7 +1574,7 @@ function banners() {
   return h ? `<div style="display:grid;gap:8px;margin-bottom:8px">${h}</div>` : "";
 }
 
-const TABS = [["home", "Home", I.home], ["discover", "Discover", I.search], ["library", "Library", I.library], ["watched", "Watched", I.eye], ["comics", "Comics", I.book], ["calendar", "Calendar", I.calendar], ["profile", "Profile", I.profile]];
+const TABS = [["home", "Home", I.home], ["discover", "Discover", I.search], ["library", "Library", I.library], ["comics", "Comics", I.book], ["calendar", "Calendar", I.calendar], ["profile", "Profile", I.profile]];
 function renderNav() {
   const html = TABS.map(([id, label, icon]) => `<button class="tab" data-act="tab" data-id="${id}" ${UI.tab === id && !UI.detail ? 'aria-current="page"' : ""}>${icon}<span>${label}</span></button>`).join("");
   document.getElementById("tabbar").innerHTML = html;
@@ -1585,13 +1586,11 @@ function renderNav() {
 
 // ---------- WATCHED ----------
 /** Everything you've watched: movies with at least one watch, series you've finished or started. Most recent first. */
-function viewWatched() {
-  if (UI.loading) return topbar("Watched") + skeleton();
+function watchedBody() {
   const kind = UI.watchedKind || "movie", all = library().filter((x) => x.st.interest !== "NOT_INTERESTED");
   const movies = all.filter((x) => x.w.type === "MOVIE" && x.movies.length), series = all.filter((x) => x.w.type === "SERIES" && seriesWatched(x));
   const list = (kind === "movie" ? movies : series).sort((a, b) => lastWatched(b) - lastWatched(a) || a.w.title.localeCompare(b.w.title));
-  let h = topbar("Watched") + banners();
-  h += `<div class="seg" role="group" aria-label="Show watched" style="margin-bottom:12px">
+  let h = `<div class="seg" role="group" aria-label="Show watched" style="margin-bottom:12px">
     <button data-act="wd-kind" data-v="movie" aria-pressed="${kind === "movie"}">Movies <span class="num">${movies.length}</span></button>
     <button data-act="wd-kind" data-v="series" aria-pressed="${kind === "series"}">Series <span class="num">${series.length}</span></button></div>`;
   const stale = staleWatchlist();
@@ -2057,6 +2056,11 @@ function viewLibrary() {
   const all = library(), f = UI.lib, grid = S.settings.grid;
   const actions = `<button class="icon-btn" data-act="lib-grid" aria-label="${grid ? "Show as list" : "Show as poster grid"}">${grid ? I.list : I.grid}</button><button class="btn primary" data-act="manual">${I.plus}<span>Add</span></button>`;
   let h = topbar("Library", actions) + banners();
+  const watchedView = UI.libView === "watched";
+  h += `<div class="seg lib-switch" role="group" aria-label="Library view">
+    <button data-act="lib-view" data-v="all" aria-pressed="${!watchedView}">${I.library.replace("<svg", '<svg width="18" height="18"')} All titles</button>
+    <button data-act="lib-view" data-v="watched" aria-pressed="${watchedView}">${I.eye.replace("<svg", '<svg width="18" height="18"')} Watched</button></div>`;
+  if (watchedView) return h + watchedBody();
   if (!all.length) return h + emptyBlock("Nothing saved yet", "Titles you add, rate, put on your watchlist or start watching live here.",
     `<button class="btn primary" data-act="tab" data-id="discover">Search titles</button><button class="btn" data-act="manual">Add one manually</button>`);
   const q = f.q.trim().toLowerCase();
@@ -3422,7 +3426,7 @@ function render() {
   const keepId = active && active.id && main.contains(active) ? active.id : active && active.closest && active.closest("#overlay") && active.id ? active.id : null;
   const sel = keepId && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
   renderNav();
-  main.innerHTML = UI.detail ? viewDetail(UI.detail) : ({ home: viewHome, discover: viewDiscover, library: viewLibrary, watched: viewWatched, comics: viewComics, calendar: viewCalendar, profile: viewProfile }[UI.tab])();
+  main.innerHTML = UI.detail ? viewDetail(UI.detail) : ({ home: viewHome, discover: viewDiscover, library: viewLibrary, comics: viewComics, calendar: viewCalendar, profile: viewProfile }[UI.tab])();
   renderModal();
   if (document.getElementById("gsi-btn")) Gsi.mount();
   if (keepId) {
@@ -3704,6 +3708,7 @@ const act = {
   "lib-kind": (d) => { UI.lib.kind = d.v; render(); },
   "lib-wl": () => { UI.lib.watchlist = !UI.lib.watchlist; render(); },
   "wd-kind": (d) => { UI.watchedKind = d.v; render(); },
+  "lib-view": (d) => { UI.libView = d.v; render(); },
   "lib-watching": () => { UI.lib.watching = !UI.lib.watching; render(); },
   "movie-watching": (d) => {
     const on = !!(S.states[d.id] && S.states[d.id].status === "WATCHING");

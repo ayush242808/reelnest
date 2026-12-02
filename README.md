@@ -168,4 +168,4 @@ The **Comics** tab is a separate shelf for comics, manga and graphic novels.
 
 ## Watched
 
-**Watched** sits below Library in the navigation, with separate **Movies** and **Series** views, most recently watched first. Movies appear once you've marked them watched; series appear once you've watched an episode or set them Completed. Marking a movie watched removes it from the watchlist. Movies watched before that rule existed are listed in a "Review and remove" banner, and nothing is removed until you confirm.
+Library has a switch at the top: **All titles** or **Watched**. Watched has separate **Movies** and **Series** lists, most recently watched first. Movies appear once you've marked them watched; series appear once you've watched an episode or set them Completed. Marking a movie watched removes it from the watchlist. Movies watched before that rule existed are listed in a "Review and remove" banner, and nothing is removed until you confirm.
