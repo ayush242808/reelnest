@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FS2bj4HjqR1vrwOHB+sdea+EVyTMaB2FpoPOTKfVefE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ywBA2QnjdBUofdEtKicfGwhg83RyjrBKDoYllppWyVE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,7 +563,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=36"></script>
+<script src="config.js?v=37"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -603,7 +603,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 36; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 37; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -1944,8 +1944,8 @@ const MalScores = {
 };
 const fmtVotes = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n));
 /** Moctale-style verdict from public audience votes. Each source is pulled towards an average film (6.4) until it has
- *  enough votes, so 40 people rating 9.6 can't beat 500,000 rating 8.7. IMDb counts three times as much as TMDB; for
- *  anime, MyAnimeList (the anime audience) counts as much as IMDb. */
+ *  enough votes, so 40 people rating 9.6 can't beat 500,000 rating 8.7. IMDb counts three times as much as TMDB.
+ *  Anime with a MyAnimeList score are rated on MAL alone; anime without one fall back to IMDb + TMDB. */
 const VERDICTS = [["perfection", "Perfection", 8.0], ["go", "Go for It", 7.0], ["timepass", "Time Pass", 6.0], ["skip", "Skip", 0]];
 function verdictOf(it) {
   const im = Ratings.available() ? Ratings.of(it.key) : null;
@@ -1953,9 +1953,9 @@ function verdictOf(it) {
   const mal = it.anime ? MalScores.of(it.key) : null;
   if (mal === undefined) return null; // MAL still loading
   const bay = (R, v, m) => (v * R + m * 6.4) / (v + m), parts = [];
-  if (im && im.v) parts.push([bay(im.r, im.v, 2500), 3]);
-  if (mal && mal.users) parts.push([bay(mal.mean, mal.users, 2500), 3]);
-  if (it.tv != null && it.tvotes) parts.push([bay(it.tv, it.tvotes, 250), 1]);
+  if (mal && mal.users) parts.push([bay(mal.mean, mal.users, 2500), 1]); // anime: MyAnimeList is the score when it has one
+  else if (im && im.v) parts.push([bay(im.r, im.v, 2500), 3]);
+  if (!(mal && mal.users) && it.tv != null && it.tvotes) parts.push([bay(it.tv, it.tvotes, 250), 1]);
   if (!parts.length) return null;
   const score = Math.round(parts.reduce((a, p) => a + p[0] * p[1], 0) / parts.reduce((a, p) => a + p[1], 0) * 10) / 10;
   const [band, label] = VERDICTS.find((v) => score >= v[2]);

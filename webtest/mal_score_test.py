@@ -31,7 +31,7 @@ with sync_playwright() as p:
         t = pg.locator(".dtile", has_text="Attack on Titan").first.inner_text()
         check(f"[{size}] S1 Discover anime tile shows MAL score separately with votes", "MAL 8.55" in t and "2.8M votes" in t, t)
         v = pg.evaluate("() => { const it = __reelnest.discFind('tmdb:series:1429'); return null; }")
-        check(f"[{size}] S2 verdict uses MAL too (TMDB-only would be lower-weighted)", "Perfection" in t or "Go for It" in t, t)
+        check(f"[{size}] S2 anime verdict is MAL alone: 8.55 from 2.8M votes -> Perfection 8.5 (TMDB 8.7 not mixed in)", "Perfection\n8.5" in t or "Perfection 8.5" in t, t)
         check(f"[{size}] S2 Wikidata asked once for the whole screen (batched)", LOG.count("wd-batch") == 1, LOG)
         pg.locator(".dtile", has_text="Attack on Titan").first.locator(".dtile-open").click(); pg.wait_for_timeout(2500)
         rl = pg.locator(".ratings-line").first.inner_text()
