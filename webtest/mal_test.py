@@ -19,7 +19,11 @@ def h(route):
     if u.hostname == "query.wikidata.org":
         LOG.append("wd")
         if MODE["wd"] == "down": return route.abort("connectionreset")
-        q = parse_qs(u.query)["query"][0]; m = re.search(r'wdt:(P\d+) "(\d+)"', q)
+        q = parse_qs(u.query)["query"][0]
+        if "VALUES" in q:
+            ids = re.findall(r'"(\d+)"', q.split("VALUES")[1].split("}")[0]); prop = re.search(r"wdt:(P\d+) \?t", q).group(1)
+            return J({"results": {"bindings": [{"t": {"value": t}, "mal": {"value": m}} for t in ids for m in WD.get(f"{prop}:{t}", [])]}})
+        m = re.search(r'wdt:(P\d+) "(\d+)"', q)
         return J({"results": {"bindings": [{"mal": {"value": x}} for x in WD.get(f"{m.group(1)}:{m.group(2)}", [])]}})
     if "/mal/" in u.path:
         LOG.append("mal " + u.path.split("/mal/")[1] + ("?" + u.query if u.query else ""))

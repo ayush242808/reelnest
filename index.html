@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s25YnE3rOb1YZdq0tsOL7Atcxf8TJ0wRlqXa9huHPXc=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FS2bj4HjqR1vrwOHB+sdea+EVyTMaB2FpoPOTKfVefE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -426,6 +426,10 @@ details summary { cursor: pointer; font-weight: 600; }
 .lpill svg { width: 12px; height: 12px; }
 .lrow-end { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); } .lrow-end > svg { width: 18px; height: 18px; }
 .lib-star { font-weight: 800; color: var(--accent); font-size: 14px; }
+.lib-scores { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.lib-src, .mal-score { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.lib-src .muted, .mal-score .muted { font-weight: 500; }
+.ltile .lib-scores { margin-top: -2px; }
 
 .mal-sec a:not(.score):not(.link-btn), .rel-sec p a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .mal-rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -559,7 +563,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=35"></script>
+<script src="config.js?v=36"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -599,7 +603,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 35; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 36; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -1635,20 +1639,34 @@ function libProgress(x) {
   const p = progressOf(x.eps, x.watched, today(), S.settings.includeSpecials);
   return p.total ? { pct: Math.round((p.watched / p.total) * 100), text: `${p.watched}/${p.total} episodes` } : null;
 }
+/** Public scores for a Library card: the verdict plus each source with its votes (IMDb, MAL for anime, else TMDB). */
+function libScores(x) {
+  if (x.w.isManual || !/^tmdb:/.test(x.w.id)) return { v: null, html: "" };
+  const e = x.w.extra || {}, v = verdictOf({ key: x.w.id, tv: e.score, tvotes: e.votes, anime: !!x.w.isAnime });
+  const im = Ratings.available() ? Ratings.of(x.w.id) : null, ml = x.w.isAnime ? MalScores.of(x.w.id) : null, src = [];
+  if (im && im.v) src.push(`IMDb ${im.r.toFixed(1)} <span class="muted">(${fmtVotes(im.v)})</span>`);
+  if (ml && ml.users) src.push(`MAL ${ml.mean.toFixed(2)} <span class="muted">(${fmtVotes(ml.users)})</span>`);
+  if (!src.length && e.score && e.votes) src.push(`TMDB ${e.score.toFixed(1)} <span class="muted">(${fmtVotes(e.votes)})</span>`);
+  return { v, html: src.length ? `<span class="lib-src num">${src.join(" · ")}</span>` : "" };
+}
 function libItems(list, line2, line3) {
+  const tm = list.filter((x) => /^tmdb:/.test(x.w.id)).map((x) => x.w.id);
+  Ratings.queue(tm); MalScores.queue(list.filter((x) => x.w.isAnime && /^tmdb:/.test(x.w.id)).map((x) => x.w.id));
   const star = (x) => (x.st.rating ? `<span class="lib-star num" aria-label="Your rating ${x.st.rating} out of 10">★ ${x.st.rating}</span>` : "");
   if (S.settings.grid) return `<div class="grid lib-grid">${list.map((x) => {
     const b = libBadge(x), pr = libProgress(x);
     return `<button class="tile ltile" data-act="open" data-id="${esc(x.w.id)}" aria-label="${esc([x.w.title, x.w.year, kindLabel(x.w), b && b.t, pr && pr.text, x.st.rating && `rated ${x.st.rating}/10`].filter(Boolean).join(", "))}">
       ${poster(x.w)}${b ? `<span class="dtile-badge ${b.on ? "on" : ""}" aria-hidden="true">${b.i}${b.t}</span>` : ""}${x.st.rating ? `<span class="ltile-star num" aria-hidden="true">★ ${x.st.rating}</span>` : ""}
       ${pr ? `<span class="ltile-prog" aria-hidden="true"><span style="width:${pr.pct}%"></span></span>` : ""}
-      <span class="t">${esc(x.w.title)}</span><span class="tiny muted">${esc(line3 ? line3(x) : pr ? pr.text : line2(x))}</span></button>`; }).join("")}</div>`;
+      <span class="t">${esc(x.w.title)}</span><span class="tiny muted">${esc(line3 ? line3(x) : pr ? pr.text : line2(x))}</span>
+      ${(() => { const sc = libScores(x); return sc.v || sc.html ? `<span class="lib-scores">${verdictChip(sc.v)}${sc.html}</span>` : ""; })()}</button>`; }).join("")}</div>`;
   return `<div class="row-list lib-rows">${list.map((x) => {
     const b = libBadge(x), pr = libProgress(x), l3 = line3 ? line3(x) : pr ? pr.text : "";
     return `<button class="row lrow" data-act="open" data-id="${esc(x.w.id)}">
       <div class="lrow-poster">${poster(x.w)}</div>
       <div style="min-width:0;display:grid;gap:4px"><div class="t">${esc(x.w.title)}</div><div class="small muted">${esc(line2(x))}</div>
         <div class="lrow-meta">${b ? `<span class="lpill ${b.on ? "on" : ""}">${b.i}${b.t}</span>` : ""}${l3 ? `<span class="small muted num">${esc(l3)}</span>` : ""}</div>
+        ${(() => { const sc = libScores(x); return sc.v || sc.html ? `<div class="lib-scores">${verdictChip(sc.v)}${sc.html}</div>` : ""; })()}
         ${pr && !line3 ? `<span class="ltile-prog static" aria-hidden="true"><span style="width:${pr.pct}%"></span></span>` : ""}</div>
       <div class="lrow-end">${star(x)}${I.chevR}</div></button>`; }).join("")}</div>`;
 }
@@ -1879,19 +1897,75 @@ const Ratings = {
     return changed;
   },
 };
+/** MyAnimeList scores for anime, used in the verdict and shown on their own with the vote count.
+ *  The TMDB → MAL link comes from Wikidata (batched, one query per screen); only a single confirmed link is used, or the
+ *  entry you picked yourself. MAL data stays in memory for this session only, as the MAL API agreement requires. */
+const MalScores = {
+  ids: new Map(), data: new Map(), busy: new Set(), q: new Set(), off: false,
+  idFor(key) { return MAL.pick(key) || this.ids.get(key); },
+  /** undefined = not known yet, null = no MAL score, else { mean, users, id } */
+  of(key) { if (!MAL.base()) return null; const id = this.idFor(key); if (id === undefined) return this.off ? null : undefined; if (id === null) return null; return this.data.has(id) ? this.data.get(id) : this.off ? null : undefined; },
+  queue(keys) {
+    if (this.off || !MAL.base()) return;
+    keys.forEach((k) => /^tmdb:(movie|series):\d+$/.test(k) && this.q.add(k));
+    clearTimeout(this._t); this._t = setTimeout(() => { const ks = [...this.q]; this.q.clear(); this.ensure(ks); }, 80);
+  },
+  async ensure(keys) {
+    let changed = false;
+    const link = keys.filter((k) => this.idFor(k) === undefined && !this.busy.has(k));
+    for (const kind of ["movie", "series"]) {
+      const ks = link.filter((k) => k.split(":")[1] === kind).slice(0, 60);
+      if (!ks.length) continue;
+      ks.forEach((k) => this.busy.add(k));
+      const prop = kind === "movie" ? "P4947" : "P4983", vals = ks.map((k) => `"${k.split(":")[2]}"`).join(" ");
+      try {
+        const res = await fetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(`SELECT ?t ?mal WHERE { VALUES ?t { ${vals} } ?i wdt:${prop} ?t ; wdt:P4086 ?mal . }`), { headers: { Accept: "application/sparql-results+json" } });
+        if (!res.ok) throw 0;
+        const found = {};
+        for (const b of (await res.json()).results.bindings) if (/^\d{1,7}$/.test(b.mal.value)) (found[b.t.value] = found[b.t.value] || new Set()).add(b.mal.value);
+        ks.forEach((k) => { const f = found[k.split(":")[2]]; this.ids.set(k, f && f.size === 1 ? [...f][0] : null); }); // several entries: ask on the title page, never guess
+        changed = true;
+      } catch { ks.forEach((k) => this.ids.set(k, null)); changed = true; } // Wikidata unreachable: no MAL score this session
+      finally { ks.forEach((k) => this.busy.delete(k)); }
+    }
+    const mids = [...new Set(keys.map((k) => this.idFor(k)).filter((id) => id && !this.data.has(id) && !this.busy.has("m" + id)))];
+    let i = 0;
+    const worker = async () => {
+      while (i < mids.length && !this.off) {
+        const id = mids[i++]; this.busy.add("m" + id);
+        try { const d = await MAL.api("anime/" + id); this.data.set(id, typeof d.mean === "number" ? { mean: d.mean, users: d.num_scoring_users || 0, id } : null); changed = true; }
+        catch (e) { if (e && (e.code === "malcfg" || e.code === "malauth")) this.off = true; else if (e && e.code === "notfound") this.data.set(id, null); changed = true; }
+        finally { this.busy.delete("m" + id); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (changed) { clearTimeout(this._r); this._r = setTimeout(render, 60); }
+  },
+};
+const fmtVotes = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n));
 /** Moctale-style verdict from public audience votes. Each source is pulled towards an average film (6.4) until it has
- *  enough votes, so 40 people rating 9.6 can't beat 500,000 rating 8.7. IMDb counts three times as much as TMDB. */
+ *  enough votes, so 40 people rating 9.6 can't beat 500,000 rating 8.7. IMDb counts three times as much as TMDB; for
+ *  anime, MyAnimeList (the anime audience) counts as much as IMDb. */
 const VERDICTS = [["perfection", "Perfection", 8.0], ["go", "Go for It", 7.0], ["timepass", "Time Pass", 6.0], ["skip", "Skip", 0]];
 function verdictOf(it) {
   const im = Ratings.available() ? Ratings.of(it.key) : null;
   if (im === undefined) return null; // still loading
+  const mal = it.anime ? MalScores.of(it.key) : null;
+  if (mal === undefined) return null; // MAL still loading
   const bay = (R, v, m) => (v * R + m * 6.4) / (v + m), parts = [];
   if (im && im.v) parts.push([bay(im.r, im.v, 2500), 3]);
+  if (mal && mal.users) parts.push([bay(mal.mean, mal.users, 2500), 3]);
   if (it.tv != null && it.tvotes) parts.push([bay(it.tv, it.tvotes, 250), 1]);
   if (!parts.length) return null;
   const score = Math.round(parts.reduce((a, p) => a + p[0] * p[1], 0) / parts.reduce((a, p) => a + p[1], 0) * 10) / 10;
   const [band, label] = VERDICTS.find((v) => score >= v[2]);
-  return { score, band, label, imdb: im || null };
+  return { score, band, label, imdb: im || null, mal: mal || null };
+}
+function malLine(it) {
+  if (!it.anime) return "";
+  MalScores.queue([it.key]);
+  const m = MalScores.of(it.key);
+  return m && m.users ? `<span class="mal-score num" title="MyAnimeList score (third-party)">MAL ${m.mean.toFixed(2)} <span class="muted">· ${fmtVotes(m.users)} votes</span></span>` : "";
 }
 const verdictChip = (v) => v ? `<span class="verdict v-${v.band}"><i aria-hidden="true"></i>${v.label} <b class="num">${v.score.toFixed(1)}</b></span>` : "";
 /** Best first: only Go for It and Perfection (plus Time Pass if chosen); titles still being rated wait at the end. */
@@ -1903,12 +1977,15 @@ function rankByVerdict(items) {
 function detailRatings(w, x) {
   if (w.isManual || !/^tmdb:/.test(w.id)) return "";
   Ratings.queue([w.id]);
-  const v = verdictOf({ key: w.id, tv: x.score, tvotes: x.votes }), im = v && v.imdb;
+  if (w.isAnime) MalScores.queue([w.id]);
+  const v = verdictOf({ key: w.id, tv: x.score, tvotes: x.votes, anime: !!w.isAnime }), im = v && v.imdb, ml = w.isAnime ? MalScores.of(w.id) : null;
   const imdbUrl = im && /^tt\d+$/.test(im.id) ? safeUrl(`https://www.imdb.com/title/${im.id}/`, ["imdb.com"]) : "";
   const moctale = safeUrl(`https://www.google.com/search?q=${encodeURIComponent(`site:moctale.in ${w.title} ${w.year || ""}`.trim())}`, ["google.com"]);
   return `<div class="ratings-line">
       ${im ? `<a class="score" href="${esc(imdbUrl)}" target="_blank" rel="noopener" aria-label="IMDb rating ${im.r} out of 10 from ${im.v} votes"><b class="num">IMDb ${im.r.toFixed(1)}</b><span class="muted small num">${im.v.toLocaleString()} votes</span></a>`
         : Ratings.available() && Ratings.of(w.id) === undefined ? `<span class="small muted">Loading IMDb rating…</span>` : ""}
+      ${ml && ml.users ? `<a class="score" href="${esc(malUrl(ml.id))}" target="_blank" rel="noopener" aria-label="MyAnimeList score ${ml.mean} out of 10 from ${ml.users} votes"><b class="num">MAL ${ml.mean.toFixed(2)}</b><span class="muted small num">${ml.users.toLocaleString()} votes</span></a>`
+        : w.isAnime && ml === undefined ? `<span class="small muted">Loading MAL score…</span>` : ""}
       ${verdictChip(v)}
       ${moctale ? `<span class="small muted moctale-na">Moctale rating unavailable (Moctale has no public API) · <a class="link-btn small" href="${esc(moctale)}" target="_blank" rel="noopener">See it on Moctale</a></span>` : ""}
     </div>`;
@@ -1987,7 +2064,7 @@ function discTile(it) {
       ${poster({ id: it.key, title: it.title, type: it.type, year: it.year, posterPath: it.posterPath, isAnime: it.anime })}
       <span class="dtile-meta"><span class="t">${esc(it.title)}</span>
         <span class="sub">${it.year ? `<span class="num">${it.year}</span><span aria-hidden="true">·</span>` : ""}<b>${kind}</b></span>
-        ${where.length ? `<span class="lang">${esc(where.join(" · "))}</span>` : ""}${verdictChip(verdictOf(it))}</span>
+        ${where.length ? `<span class="lang">${esc(where.join(" · "))}</span>` : ""}${verdictChip(verdictOf(it))}${malLine(it)}</span>
     </button>
     ${dismissed(it.key) ? `<span class="dtile-badge" aria-hidden="true">${I.x}Not interested</span>` : seen ? `<span class="dtile-badge on" aria-hidden="true">${I.check}Watched</span>` : onWl ? `<span class="dtile-badge on" aria-hidden="true">${I.bookmark.replace('stroke-width="2"', 'stroke-width="2.4"')}Watchlist</span>` : inLib ? `<span class="dtile-badge" aria-hidden="true">${I.check}In library</span>` : ""}
     <button class="dtile-eye" data-act="disc-watched" data-key="${esc(it.key)}" aria-pressed="${seen}" ${busy ? "disabled" : ""}
