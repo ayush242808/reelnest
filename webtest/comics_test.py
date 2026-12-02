@@ -37,7 +37,7 @@ with sync_playwright() as p:
         nav = pg.locator(".tabbar [data-id=comics]" if w < 900 else ".side [data-id=comics]")
         check(f"[{size}] C1 Comics in the navigation", nav.count() == 1 and nav.is_visible())
         if w < 900:
-            check(f"[{size}] C1 all six tabs fit the phone tab bar without clipping", pg.evaluate("() => [...document.querySelectorAll('.tabbar .tab')].every(t => t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().right <= innerWidth)"))
+            check(f"[{size}] C1 all tabs fit the phone tab bar without clipping", pg.evaluate("() => [...document.querySelectorAll('.tabbar .tab')].every(t => t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().right <= innerWidth)"))
         nav.click(); pg.wait_for_timeout(300)
         check(f"[{size}] C1 empty state invites search or manual entry", "No comics yet" in pg.locator("main").inner_text())
         pg.fill("#cm-q", "saga"); pg.wait_for_timeout(600)

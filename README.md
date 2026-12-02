@@ -165,3 +165,7 @@ The **Comics** tab is a separate shelf for comics, manga and graphic novels.
 - **Manual entry** works without any catalog.
 - **Storage:** comics are saved as type `COMIC` in the same private tables, so they sync, back up and restore like everything else. No schema change was needed.
 - **Not used:** Comic Vine has issue-level data, but it needs an API key, allows non-commercial use only, has no CORS (it would need the relay) and is limited to 200 requests per resource per hour. It could be added later through the relay.
+
+## Watched
+
+**Watched** sits below Library in the navigation, with separate **Movies** and **Series** views, most recently watched first. Movies appear once you've marked them watched; series appear once you've watched an episode or set them Completed. Marking a movie watched removes it from the watchlist. Movies watched before that rule existed are listed in a "Review and remove" banner, and nothing is removed until you confirm.
