@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WN6m+bjxt3C0dTawIpZGPhvHnhl8E3ewm3whdrZfaWE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oBpaU49aw3JjIb703N0SY9vJUBNr7PUTHBbKKGNcI/0=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,7 +563,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=38"></script>
+<script src="config.js?v=39"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -603,7 +603,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 38; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 39; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -1905,7 +1905,25 @@ const Ratings = {
 const malNorm = (x) => String(x || "").normalize("NFKC").toLowerCase().replace(/\((tv|ova|ona|movie|\d{4})\)/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const MalScores = {
   ids: new Map(), data: new Map(), busy: new Set(), q: new Set(), off: false,
-  hints: new Map(), how: new Map(), why: new Map(), named: new Map(), rejected: new Set(),
+  hints: new Map(), how: new Map(), why: new Map(), named: new Map(), rejected: new Set(), multi: new Map(), yearTried: new Set(),
+  /** Wikidata links several MAL entries (usually one per season): keep the one confirmed entry that started the same
+   *  year as the TMDB title and has the same type. If none or several do, you choose on the title page. */
+  async byYear(k) {
+    const h = this.hints.get(k), c = (this.multi.get(k) || []).slice(0, 8);
+    if (!h || !c.length || this.yearTried.has(k) || this.rejected.has(k) || this.off) return false;
+    this.yearTried.add(k);
+    const kind = k.split(":")[1], hits = [];
+    for (const id of c) {
+      let d; try { d = await MAL.api("anime/" + id); } catch (e) { if (e && (e.code === "malcfg" || e.code === "malauth")) this.off = true; continue; }
+      if (!this.data.has(id)) this.data.set(id, typeof d.mean === "number" ? { mean: d.mean, users: d.num_scoring_users || 0, id } : null);
+      const typeOk = kind === "movie" ? d.media_type === "movie" : ["tv", "ona"].includes(d.media_type);
+      const year = (d.start_season && d.start_season.year) || (d.start_date ? +String(d.start_date).slice(0, 4) : null);
+      if (typeOk && year === h.year) hits.push(id);
+    }
+    if (hits.length !== 1) return false;
+    this.ids.set(k, hits[0]); this.how.set(k, "year");
+    return true;
+  },
   /** Names and year for the name fallback (used only when Wikidata has no MyAnimeList link at all). */
   hint(key, names, year) {
     const list = [...new Set(names.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim()))].slice(0, 3);
@@ -1955,7 +1973,7 @@ const MalScores = {
         if (!res.ok) throw 0;
         const found = {};
         for (const b of (await res.json()).results.bindings) if (/^\d{1,7}$/.test(b.mal.value)) (found[b.t.value] = found[b.t.value] || new Set()).add(b.mal.value);
-        ks.forEach((k) => { const f = found[k.split(":")[2]]; this.ids.set(k, f && f.size === 1 ? [...f][0] : null); this.why.set(k, !f ? "none" : f.size > 1 ? "multi" : "ok"); }); // several entries: ask on the title page, never guess
+        ks.forEach((k) => { const f = found[k.split(":")[2]]; this.ids.set(k, f && f.size === 1 ? [...f][0] : null); this.why.set(k, !f ? "none" : f.size > 1 ? "multi" : "ok"); if (f && f.size > 1) this.multi.set(k, [...f]); }); // several entries: ask on the title page, never guess
         changed = true;
       } catch { ks.forEach((k) => this.ids.set(k, null)); changed = true; } // Wikidata unreachable: no MAL score this session
       finally { ks.forEach((k) => this.busy.delete(k)); }
@@ -1963,6 +1981,9 @@ const MalScores = {
     // Wikidata has no link at all: try the names (two titles at a time, gently)
     const noLink = keys.filter((k) => this.ids.get(k) === null && this.why.get(k) === "none" && !MAL.pick(k) && this.hints.has(k) && this.named.get(k) !== this.hints.get(k).names.join("|"));
     for (let n = 0; n < noLink.length; n += 2) { await Promise.all(noLink.slice(n, n + 2).map((k) => this.byName(k))); changed = true; }
+    // Several confirmed entries: pick by start year + type
+    const multi = keys.filter((k) => this.ids.get(k) === null && this.why.get(k) === "multi" && !MAL.pick(k) && this.hints.has(k) && !this.yearTried.has(k));
+    for (const k of multi) { await this.byYear(k); changed = true; }
     const mids = [...new Set(keys.map((k) => this.idFor(k)).filter((id) => id && !this.data.has(id) && !this.busy.has("m" + id)))];
     let i = 0;
     const worker = async () => {
@@ -2911,6 +2932,11 @@ function malSection(w) {
     else if (MalScores.hints.has(w.id) && MalScores.named.get(w.id) !== MalScores.hints.get(w.id).names.join("|") && !MalScores.off && !MalScores.rejected.has(w.id))
       return head + `<p class="small muted" role="status" style="margin:0">No ID link on Wikidata. Looking for an exact name and year match on MyAnimeList…</p>` + foot;
   }
+  if (ids.length > 1 && !picked) {
+    MalScores.hint(w.id, [w.title, w.originalTitle, ...(w.altTitles || [])], w.year); MalScores.why.set(w.id, "multi"); MalScores.multi.set(w.id, ids); MalScores.queue([w.id]);
+    if (MalScores.how.get(w.id) === "year" && MalScores.ids.get(w.id)) { ids = [MalScores.ids.get(w.id)]; byName = "year"; }
+    else if (!MalScores.yearTried.has(w.id) && !MalScores.off && !MalScores.rejected.has(w.id) && w.year) return head + `<p class="small muted" role="status" style="margin:0">Checking which of ${ids.length} MyAnimeList entries started in ${w.year}…</p>` + foot;
+  }
   if (!ids.length || (ids.length > 1 && !picked)) {
     const sk = "malsearch:" + w.id, names = [...new Set([w.title, w.originalTitle, ...(w.altTitles || [])].filter((n) => n && n.length >= 3))].slice(0, 3);
     const sr = UI.malSearch === w.id ? Related.get(sk, async () => {
@@ -2928,7 +2954,7 @@ function malSection(w) {
     return head + body + foot;
   }
   const malId = picked || ids[0], D = MAL.details(malId), url = malUrl(malId);
-  const unlink = picked || byName ? `${byName ? ` · <span class="small muted">matched by name and start year</span>` : ""} · <button class="link-btn small" data-act="mal-unpick" data-id="${esc(w.id)}">Change match</button>` : "";
+  const unlink = picked || byName ? `${byName ? ` · <span class="small muted">${byName === "year" ? "matched by Wikidata and start year" : "matched by name and start year"}</span>` : ""} · <button class="link-btn small" data-act="mal-unpick" data-id="${esc(w.id)}">Change match</button>` : "";
   if (D.state === "loading") return head + `<p class="small muted" role="status" style="margin:0">Loading MyAnimeList data…</p>` + foot;
   if (D.state === "error") return head + `<p class="small" role="status" style="margin:0">${esc(malLimit(D.code))} ${D.code === "malcfg" || D.code === "notfound" ? "" : `<button class="link-btn" data-act="rel-retry" data-k="mal:${esc(malId)}">Retry</button>`}</p>
     <p class="small" style="margin:0"><a href="${esc(url)}" target="_blank" rel="noopener">Open on MyAnimeList</a>${unlink}</p>` + foot;
