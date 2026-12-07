@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pz7/P2vWJXMBmoZySZPLWnKXY+lZRl8Qyn9ewXbmpew=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tXOhRTmW0OmR6kKs6JNvqVa8oM3pYc1i1tFDOjZAmxk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121214">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,6 +384,8 @@ details summary { cursor: pointer; font-weight: 600; }
 .dtile-eye:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rel-sec, .mal-sec { min-width: 0; }
 /* Library */
+.quick-dates { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-dates .chip { min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
 .lib-switch { margin-bottom: 14px; padding: 4px; gap: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); flex-wrap: nowrap; }
 .lib-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; padding: 10px 12px; font-size: 15px; }
 .lib-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: none; }
@@ -432,6 +434,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .ltile .lib-scores { margin-top: -2px; }
 
 .mal-sec a:not(.score):not(.link-btn), .rel-sec p a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.mal-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .mal-line a.score { color: inherit; text-decoration: none; }
 .mal-rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mal-rel li { overflow-wrap: anywhere; }
 .rel-row { padding-bottom: 4px; }
@@ -456,8 +459,21 @@ details summary { cursor: pointer; font-weight: 600; }
 .verdict b { font-weight: 700; color: var(--ink-muted); }
 .v-perfection { --vc: #a855f7; } .v-go { --vc: #22c55e; } .v-timepass { --vc: #eab308; } .v-skip { --vc: #ef4444; }
 .dtile-meta .verdict { margin-top: 2px; }
-.ratings-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.ratings-line a.score { color: inherit; text-decoration: none; }
+.ratings-line { display: grid; gap: 10px; margin-top: 18px; max-width: 640px; }
+.sb-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.sb-top .verdict { font-size: 14px; gap: 7px; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); }
+.sb-top .verdict i { width: 10px; height: 10px; } .sb-top .verdict b { color: var(--ink); }
+.sb-cards { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sb-n1 { grid-template-columns: minmax(0, 200px); } .sb-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sb-n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 560px) { .sb-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sc { display: grid; gap: 1px; min-width: 0; padding: 10px 12px; border-radius: 14px; color: inherit; text-decoration: none;
+  background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+a.sc:hover { border-color: var(--ink-muted); }
+.sc.on { border-color: color-mix(in srgb, var(--accent) 65%, transparent); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
+.sc-l { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+.sc-n { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.15; color: var(--ink); }
+.sc.on .sc-n { color: var(--accent); } .sc.dim .sc-n { color: var(--ink-muted); }
+.sc-s { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn.ghost.ni-btn { color: var(--ink); font-weight: 600; font-size: 14px; min-height: 38px; padding: 6px 14px; border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .btn.watching-on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: var(--accent); color: var(--ink); }
@@ -563,7 +579,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=40"></script>
+<script src="config.js?v=41"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -580,6 +596,8 @@ const now = () => Date.now();
 const pad = (n) => String(n).padStart(2, "0");
 const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => isoOf(new Date());
+/** Touch-first device (phone/tablet): date boxes open the calendar instead of the keyboard. */
+const COARSE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 const addDays = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return isoOf(new Date(y, m - 1, d + n)); };
 const validISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + "T00:00:00"));
 const fmtDate = (iso) => {
@@ -603,7 +621,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 40; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 41; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -2033,20 +2051,32 @@ function rankByVerdict(items) {
   const scored = items.map((it) => [it, verdictOf(it)]);
   return [...scored.filter(([, v]) => v && keep.includes(v.band)).sort((a, b) => b[1].score - a[1].score), ...scored.filter(([, v]) => !v)].map(([it]) => it);
 }
+/** Score board on a title page: the verdict, then one small card per source (number + short vote count).
+ *  The card the verdict is based on is highlighted. Moctale has no public API, so its card only links out. */
 function detailRatings(w, x) {
   if (w.isManual || !/^tmdb:/.test(w.id)) return "";
   Ratings.queue([w.id]);
   if (w.isAnime) { MalScores.hint(w.id, [w.title, w.originalTitle, ...(w.altTitles || [])], w.year); MalScores.queue([w.id]); }
-  const v = verdictOf({ key: w.id, tv: x.score, tvotes: x.votes, anime: !!w.isAnime }), im = v && v.imdb, ml = w.isAnime ? MalScores.of(w.id) : null;
+  const v = verdictOf({ key: w.id, tv: x.score, tvotes: x.votes, anime: !!w.isAnime }), im = Ratings.available() ? Ratings.of(w.id) : null, ml = w.isAnime ? MalScores.of(w.id) : null;
   const imdbUrl = im && /^tt\d+$/.test(im.id) ? safeUrl(`https://www.imdb.com/title/${im.id}/`, ["imdb.com"]) : "";
   const moctale = safeUrl(`https://www.google.com/search?q=${encodeURIComponent(`site:moctale.in ${w.title} ${w.year || ""}`.trim())}`, ["google.com"]);
+  const basis = ml && ml.users ? "mal" : im && im.v ? "imdb" : x.score && x.votes ? "tmdb" : null;
+  const card = (k, label, num, sub, href, aria) => {
+    const inner = `<span class="sc-l">${label}</span><b class="sc-n num">${num}</b><span class="sc-s num">${sub}</span>`;
+    const cls = `sc ${basis === k ? "on" : ""} ${num === "—" || num === "…" ? "dim" : ""}`;
+    return href ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(aria)}">${inner}</a>` : `<div class="${cls}" role="group" aria-label="${esc(aria)}">${inner}</div>`;
+  };
+  const cards = [];
+  if (Ratings.available()) cards.push(im && im.v ? card("imdb", "IMDb", im.r.toFixed(1), `${fmtVotes(im.v)} votes`, imdbUrl, `IMDb rating ${im.r} out of 10 from ${im.v.toLocaleString()} votes`)
+    : card("imdb", "IMDb", im === undefined ? "…" : "—", im === undefined ? "Loading" : "No rating", "", im === undefined ? "Loading IMDb rating" : "No IMDb rating"));
+  if (w.isAnime) cards.push(ml && ml.users ? card("mal", "MAL", ml.mean.toFixed(2), `${fmtVotes(ml.users)} votes`, malUrl(ml.id), `MyAnimeList score ${ml.mean} out of 10 from ${ml.users.toLocaleString()} votes (third-party)`)
+    : card("mal", "MAL", ml === undefined ? "…" : "—", ml === undefined ? "Loading" : "No match yet", "", ml === undefined ? "Loading MyAnimeList score" : "No MyAnimeList score"));
+  if (x.score && x.votes) cards.push(card("tmdb", "TMDB", x.score.toFixed(1), `${fmtVotes(x.votes)} votes`, "", `TMDB user score ${x.score} out of 10 from ${x.votes.toLocaleString()} votes`));
+  if (moctale) cards.push(card("moctale", "Moctale", "—", "Rating unavailable ↗", moctale, "Moctale rating unavailable: Moctale has no public API. Opens a search for this title on Moctale."));
+  const why = basis === "mal" ? "From MyAnimeList votes" : basis === "imdb" ? "From IMDb and TMDB votes" : basis === "tmdb" ? "From TMDB votes" : "";
   return `<div class="ratings-line">
-      ${im ? `<a class="score" href="${esc(imdbUrl)}" target="_blank" rel="noopener" aria-label="IMDb rating ${im.r} out of 10 from ${im.v} votes"><b class="num">IMDb ${im.r.toFixed(1)}</b><span class="muted small num">${im.v.toLocaleString()} votes</span></a>`
-        : Ratings.available() && Ratings.of(w.id) === undefined ? `<span class="small muted">Loading IMDb rating…</span>` : ""}
-      ${ml && ml.users ? `<a class="score" href="${esc(malUrl(ml.id))}" target="_blank" rel="noopener" aria-label="MyAnimeList score ${ml.mean} out of 10 from ${ml.users} votes"><b class="num">MAL ${ml.mean.toFixed(2)}</b><span class="muted small num">${ml.users.toLocaleString()} votes</span></a>`
-        : w.isAnime && ml === undefined ? `<span class="small muted">Loading MAL score…</span>` : ""}
-      ${verdictChip(v)}
-      ${moctale ? `<span class="small muted moctale-na">Moctale rating unavailable (Moctale has no public API) · <a class="link-btn small" href="${esc(moctale)}" target="_blank" rel="noopener">See it on Moctale</a></span>` : ""}
+      ${v ? `<div class="sb-top">${verdictChip(v)}${why ? `<span class="tiny muted">${why}</span>` : ""}</div>` : ""}
+      <div class="sb-cards sb-n${Math.min(cards.length, 4)}">${cards.join("")}</div>
     </div>`;
 }
 function seriesWatchedSheet(m) {
@@ -2556,8 +2586,6 @@ function viewDetail(id) {
       <h1>${esc(w.title)}</h1>
       ${w.originalTitle && w.originalTitle !== w.title ? `<div class="muted" style="font-weight:600">${esc(w.originalTitle)}</div>` : ""}
       ${x.tagline ? `<div class="tagline">“${esc(x.tagline)}”</div>` : ""}
-      ${x.score ? `<div class="score" aria-label="TMDB user score ${x.score} out of 10 from ${x.votes} votes"><b class="num">★ ${x.score.toFixed(1)}</b><span class="muted small num">TMDB · ${x.votes.toLocaleString()} votes</span></div>` : ""}
-      ${detailRatings(w, x)}
       <div class="meta-line">
         <span class="pill accent">${kindLabel(w)}</span>
         ${w.isManual ? `<span class="pill ${w.demo ? "demo" : ""}">${w.demo ? "Demo title" : "Manual entry"}</span>` : ""}
@@ -2569,7 +2597,7 @@ function viewDetail(id) {
       </div>
       ${(w.genres || []).length ? `<div class="small muted">${esc(w.genres.join(" · "))}</div>` : ""}
       ${w.releaseDate && w.releaseDate > t ? `<div class="small" style="color:var(--accent);font-weight:700">${w.type === "MOVIE" ? "Releases" : "Premieres"} ${esc(fmtDate(w.releaseDate))}</div>` : ""}
-    </div></div></div>`;
+    </div></div>${detailRatings(w, x)}</div>`;
 
   h += `<div class="detail-cols" style="margin-top:8px"><div style="display:grid;gap:20px;min-width:0">`;
   if (w.type === "SERIES") {
@@ -2830,11 +2858,16 @@ function watchSheet(m) {
   const open = m.cal.open;
   return `<h2 id="m-title">${title}</h2>
     <p class="small muted" style="margin:-8px 0 0">${esc(w.title)}${ep ? " · " + esc(epCode(ep)) + (ep.title ? " · " + esc(ep.title) : "") : ""}</p>
-    <div class="field"><label for="wd-input">Date watched</label>
+    <div class="field"><span id="wd-q-l" style="font-weight:600">When did you watch it?</span>
+      <div class="quick-dates" role="group" aria-labelledby="wd-q-l">
+        ${[["today", "Today", today()], ["yesterday", "Yesterday", addDays(today(), -1)]].map(([k, l, d]) => `<button class="chip" data-act="wd-quick" data-v="${d}" aria-pressed="${m.date === d && !open}">${l}</button>`).join("")}
+        <button class="chip" data-act="cal-toggle" aria-pressed="${open || (m.date && m.date !== today() && m.date !== addDays(today(), -1))}">${I.calendar.replace("<svg", '<svg width="16" height="16"')} ${m.date && m.date !== today() && m.date !== addDays(today(), -1) ? esc(fmtDate(m.date)) : "Pick a date"}</button>
+      </div></div>
+    ${COARSE ? "" : `<div class="field"><label for="wd-input">${COARSE ? "Date watched" : "Or type a date"}</label>
       <div class="datefield"><input id="wd-input" class="input ${m.dateErr ? "err" : ""}" value="${esc(m.dateText != null ? m.dateText : m.date ? fmtDate(m.date) : "")}" data-input="wd-text" data-act="cal-open"
-          autocomplete="off" spellcheck="false" aria-describedby="wd-hint" ${m.dateErr ? 'aria-invalid="true"' : ""}>
+          autocomplete="off" spellcheck="false" aria-describedby="wd-hint" ${m.dateErr ? 'aria-invalid="true"' : ""} ${COARSE ? 'readonly inputmode="none"' : ""}>
         <button id="wd-toggle" class="icon-btn" data-act="cal-toggle" aria-expanded="${open}" aria-controls="wd-cal" aria-label="${open ? "Close calendar" : "Choose the date from a calendar"}">${I.calendar}</button></div>
-      <span id="wd-hint" class="${m.dateErr ? "err-text" : "tiny muted"}">${m.dateErr ? esc(m.dateErr) : "Type a date like 20/11/2026 or 20 Nov 2026, or pick one."}</span></div>
+      <span id="wd-hint" class="${m.dateErr ? "err-text" : "tiny muted"}">${m.dateErr ? esc(m.dateErr) : COARSE ? "Tap to choose from the calendar." : "Type a date like 20/11/2026 or 20 Nov 2026, or pick one."}</span></div>`}
     ${open ? calendarHtml(m) : ""}
     <label class="toggle-row" style="cursor:pointer"><input type="checkbox" id="wd-re" ${m.rewatch ? "checked" : ""} data-input="wd-re" style="width:22px;height:22px;accent-color:var(--accent)"> <span>This was a rewatch</span></label>
     ${sourcePicker(m)}
@@ -2962,7 +2995,7 @@ function malSection(w) {
   if (D.state === "error") return head + `<p class="small" role="status" style="margin:0">${esc(malLimit(D.code))} ${D.code === "malcfg" || D.code === "notfound" ? "" : `<button class="link-btn" data-act="rel-retry" data-k="mal:${esc(malId)}">Retry</button>`}</p>
     <p class="small" style="margin:0"><a href="${esc(url)}" target="_blank" rel="noopener">Open on MyAnimeList</a>${unlink}</p>` + foot;
   const d = D.items[0], rel = (d.related_anime || []).slice(0, 12);
-  return head + `<div class="ratings-line">
+  return head + `<div class="mal-line">
       ${typeof d.mean === "number" ? `<a class="score" href="${esc(url)}" target="_blank" rel="noopener" aria-label="MyAnimeList score ${d.mean} out of 10, third-party"><b class="num">MAL ${d.mean.toFixed(2)}</b><span class="muted small num">${d.num_scoring_users ? d.num_scoring_users.toLocaleString() + " users · " : ""}third-party score</span></a>` : `<span class="small muted">No MyAnimeList score yet</span>`}
       ${d.rank ? `<span class="pill">Ranked #${esc(d.rank)}</span>` : ""}
     </div>
@@ -3200,7 +3233,12 @@ function toast(msg, undo) {
   clearTimeout(toastTimer);
   root.innerHTML = `<div class="toast fade-in" role="status"><span>${esc(msg)}</span>${undo ? `<button data-act="undo">Undo</button>` : ""}<button class="x" data-act="toast-close" aria-label="Dismiss">${I.x.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
   toast.undo = undo || null;
-  toastTimer = setTimeout(() => { root.innerHTML = ""; toast.undo = null; }, undo ? 7000 : 3500);
+  const ms = undo ? 4000 : 2500, hide = () => { root.innerHTML = ""; toast.undo = null; };
+  toastTimer = setTimeout(hide, ms);
+  const el = root.firstElementChild; // stays while your finger or mouse is on it
+  if (el) { const hold = () => clearTimeout(toastTimer), go = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, 1500); };
+    el.addEventListener("pointerenter", hold); el.addEventListener("pointerdown", hold); el.addEventListener("focusin", hold);
+    el.addEventListener("pointerleave", go); el.addEventListener("focusout", go); }
 }
 
 function manualForm(m) {
@@ -3647,6 +3685,7 @@ const act = {
     closeModal(); toast((m.evId ? "Watch updated" : m.rewatch ? "Rewatch logged" : "Marked watched") + (u.leftWatchlist ? " and removed from watchlist" : ""), () => { u(); render(); });
   },
   "hist-all": (d) => { UI.histAll[d.id] = !UI.histAll[d.id]; render(); },
+  "wd-quick": (d) => { const m = UI.modal; if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(d.v)) return; m.date = d.v; m.dateText = null; m.dateErr = null; m.cal.open = false; render(); },
   "cal-open": () => { const m = UI.modal; if (m && m.cal && !m.cal.open) { m.cal.open = true; m.cal.pick = false; if (m.date) m.cal.view = ymOf(m.date); render(); } },
   "cal-toggle": () => { const m = UI.modal; commitTypedDate(m); m.cal.open = !m.cal.open; m.cal.pick = false; m.cal.focus = null; if (m.date) m.cal.view = ymOf(m.date); render();
     if (m.cal.open) calFocus(m.cal.view === ymOf(today()) && !m.date ? today() : m.date || today()); },
@@ -4015,7 +4054,7 @@ window.addEventListener("hashchange", () => { const h = location.hash.slice(1); 
 })();
 
 // Exposed for automated tests only.
-window.__reelnest = { MAL, MalScores, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
+window.__reelnest = { Ratings, MAL, MalScores, openCatalogItem, openDetail, discFind, render, Related, Sync, removeFromLibrary, Persist, EpLoad, createManual, markEpisodes, ensureState, setField, S, UI, addWatch, editWatch, parseDateInput, evDate, progressOf, upNextOf, planThrough, planSeason, mergeState, parseBackup, planImport, exportJson, epOrder, airState };
 </script>
 </body>
 </html>

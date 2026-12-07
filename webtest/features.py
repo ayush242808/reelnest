@@ -369,7 +369,8 @@ with sync_playwright() as p:
     pg.screenshot(path="/home/claude/webtest/f3-calendar-light.png"); ctx.close()
     # ---- phone calendar ----
     ctx, pg, errs = new_page(b, 375, 812, mobile=True)
-    go_discover(pg); open_tile(pg, "3 Idiots"); pg.locator("[data-act=movie-watch]").click(); pg.wait_for_timeout(300); pg.locator("#wd-toggle").click(); pg.wait_for_timeout(300)
+    go_discover(pg); open_tile(pg, "3 Idiots"); pg.locator("[data-act=movie-watch]").click(); pg.wait_for_timeout(300); pg.locator("[data-act=cal-toggle]", has_text="Pick a date").click(); pg.wait_for_timeout(300)
+    check("calendar: phone - no typing box (no keyboard), Pick a date opens the calendar", pg.locator("#wd-input").count() == 0 and pg.locator(".cal").count() == 1)
     cal = pg.locator(".cal").bounding_box(); btn = pg.locator(".cal-day-btn").first.bounding_box()
     check("calendar: phone - fits the screen with 40px+ tap targets", cal["x"] >= 0 and cal["x"] + cal["width"] <= 375 and btn["height"] >= 40, (cal, btn))
     pg.screenshot(path="/home/claude/webtest/f3-calendar-phone.png")

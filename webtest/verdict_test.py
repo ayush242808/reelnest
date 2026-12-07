@@ -74,11 +74,11 @@ with sync_playwright() as p:
     # detail page
     best = keep[0]
     pg.locator(".drow-sec", has_text="Best movies right now").locator(".dtile-open", has_text=f"World Movie {best}").first.click(); pg.wait_for_timeout(1500)
-    imdb = pg.locator(".ratings-line a.score")
+    imdb = pg.locator(".ratings-line a.sc", has_text="IMDb")
     href = imdb.get_attribute("href") if imdb.count() else None
     mo = pg.locator(".ratings-line a", has_text="Moctale")
-    check("V9 title page shows the IMDb rating linking to IMDb", href == f"https://www.imdb.com/title/tt00000{best}/" and f"IMDb {NUMS[best][2]:.1f}" in imdb.inner_text(), href)
-    check("V9 ...its verdict, and a Moctale link", pg.locator(".ratings-line .verdict").count() == 1 and mo.count() == 1 and mo.get_attribute("href").startswith("https://www.google.com/search?q=site%3Amoctale.in"), mo.get_attribute("href") if mo.count() else None)
+    check("V9 title page shows the IMDb rating linking to IMDb", href == f"https://www.imdb.com/title/tt00000{best}/" and f"{NUMS[best][2]:.1f}" in imdb.inner_text(), href)
+    check("V9 ...its verdict, and a Moctale link", pg.locator(".ratings-line .verdict").count() == 1 and mo.count() == 1 and "Rating unavailable" in mo.inner_text() and mo.get_attribute("href").startswith("https://www.google.com/search?q=site%3Amoctale.in"), mo.get_attribute("href") if mo.count() else None)
     # function down: Discover still works
     fn_state["down"] = True
     pg.evaluate("() => { localStorage.removeItem('reelnest.ratings'); location.reload(); }"); pg.wait_for_timeout(1200); tab(pg, "discover"); pg.wait_for_timeout(1200)

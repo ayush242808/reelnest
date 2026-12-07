@@ -101,7 +101,7 @@ with sync_playwright() as p:
         # non-anime + Moctale
         pg.evaluate("() => __reelnest.openCatalogItem({ key: 'tmdb:movie:777', type: 'MOVIE', providerId: 777 }).then((k) => __reelnest.openDetail(k || 'tmdb:movie:777'))"); pg.wait_for_timeout(1500)
         check(f"[{size}] M7 non-anime has no MyAnimeList section", pg.locator("section[aria-labelledby=mal-h]").count() == 0)
-        check(f"[{size}] M8 Moctale: 'rating unavailable' label, no invented score, link kept", "Moctale rating unavailable" in pg.locator(".ratings-line").first.inner_text() and pg.locator("a", has_text="See it on Moctale").count() == 1)
+        check(f"[{size}] M8 Moctale: 'rating unavailable' label, no invented score, link kept", "Rating unavailable" in pg.locator(".ratings-line a.sc", has_text="Moctale").inner_text() and "Moctale rating unavailable" in pg.locator(".ratings-line a.sc", has_text="Moctale").get_attribute("aria-label"))
         check(f"[{size}] M9 no page-level horizontal overflow", pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"))
         open_tv(pg, 1429); pg.locator("section[aria-labelledby=mal-h]").scroll_into_view_if_needed(); pg.screenshot(path=f"/home/claude/webtest/mal-{size}.png")
         check(f"[{size}] no page errors", not errs, errs[:3])

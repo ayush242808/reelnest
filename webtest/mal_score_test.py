@@ -35,7 +35,7 @@ with sync_playwright() as p:
         check(f"[{size}] S2 Wikidata asked once for the whole screen (batched)", LOG.count("wd-batch") == 1, LOG)
         pg.locator(".dtile", has_text="Attack on Titan").first.locator(".dtile-open").click(); pg.wait_for_timeout(2500)
         rl = pg.locator(".ratings-line").first.inner_text()
-        check(f"[{size}] S3 title page: MAL score with the full vote count", "MAL 8.55" in rl and "2,800,000 votes" in rl, rl)
+        check(f"[{size}] S3 title page: MAL score with the full vote count", "8.55" in rl and "2.8M votes" in rl and "2,800,000 votes" in pg.locator(".ratings-line a.sc", has_text="MAL").get_attribute("aria-label") and "From MyAnimeList votes" in rl, rl)
         pg.click("[data-act=lib-add-watchlist]"); pg.wait_for_timeout(400)
         tab(pg, "library"); pg.wait_for_timeout(1500)
         lt = pg.locator("main").inner_text()
