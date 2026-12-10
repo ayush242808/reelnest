@@ -32,6 +32,7 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(b, key=False)
     sign_in(pg); tab(pg, "profile")
     check("K1 sync toggle is shown and OFF by default for a new key", pg.locator("#tmdb-sync").count() == 1 and not pg.is_checked("#tmdb-sync"))
+    pg.evaluate("() => { const d = document.getElementById('catalog-fold'); if (d && !d.open) d.querySelector('summary').click(); }"); pg.wait_for_timeout(150)
     pg.fill("#tmdb-key", KEY); pg.click("[data-act=save-catalog]"); pg.wait_for_timeout(200); run(pg, 2)
     c = server_catalog()
     check("K2 saving a key with syncing off uploads no key", c is not None and c.get("sync") is False and "key" not in c and KEY not in json.dumps(c), c)
@@ -61,6 +62,7 @@ with sync_playwright() as p:
     check("K7 removing the legacy copy deletes the key from the cloud", KEY not in psql("select body::text from rn_settings"))
     # signed-out save, then sign in: nothing uploaded
     ctxD, pgD, errsD = new_page(b, key=False); tab(pgD, "profile")
+    pgD.evaluate("() => { const d = document.getElementById('catalog-fold'); if (d && !d.open) d.querySelector('summary').click(); }"); pgD.wait_for_timeout(150)
     pgD.fill("#tmdb-key", KEY + "-d"); pgD.click("[data-act=save-catalog]"); pgD.wait_for_timeout(200)
     sign_in(pgD, "other@example.com"); pgD.wait_for_timeout(400); run(pgD, 2)
     check("K8 a key saved while signed out is not uploaded at sign-in", (KEY + "-d") not in psql("select coalesce(string_agg(body::text, ''), '') from rn_settings"))
