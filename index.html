@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4mKQwO3wegaoDqIhbQu5bLfphYG3ajxckk2cJPpDOrs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bTantNhnMIRx72S34g3Tumsw+c0mwxn5LJTXKnyaihg=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -387,6 +387,7 @@ a.btn { text-decoration: none; color: inherit; }
 .cal-day h3 { font-size: var(--fs-sec); font-weight: 700; color: var(--ink-2); font-family: var(--font-body); padding: 10px 8px 2px; }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
 details summary { cursor: pointer; font-weight: 600; }
+.fold:not([open]) { gap: 0; }
 .fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary > span { flex: 1; display: grid; gap: 2px; font-weight: 400; } .fold > summary b { font-size: var(--fs-body); }
@@ -554,7 +555,6 @@ a.sc:hover { border-color: var(--ink-muted); }
   background: rgba(10, 10, 12, .6); color: #fff; font-weight: 700; font-size: var(--fs-sec); }
 .dtile-open:focus-visible { outline: none; }
 .dtile-open:focus-visible .poster { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent); }
-.dtile-wl:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
 @media (hover: hover) and (pointer: fine) {
   .dtile:hover .poster { transform: translateY(-3px); box-shadow: var(--shadow-2); }
 }
@@ -2478,7 +2478,7 @@ function viewProfile() {
       <div class="field"><label for="tmdb-lang">Title language</label><input id="tmdb-lang" class="input" value="${esc(s.lang)}" placeholder="en-US, hi-IN, ja-JP"><span class="tiny muted">Only picks which translation of titles to show. Search still covers every country and language.</span></div>
       <div><button class="btn primary" data-act="save-catalog">Save</button></div>
       <p class="tiny muted" style="margin:0">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-      <p class="tiny muted" style="margin:0" data-app-version>ReelNest version ${APP_VERSION}</p></details></section>`;
+      </details></section>`;
   }
 
   h += `<section class="section"><div class="section-head"><h2>Privacy</h2></div><div class="card panel small" style="gap:10px">
@@ -2491,7 +2491,8 @@ function viewProfile() {
     <section class="section danger-zone"><div class="section-head"><h2>Delete data</h2></div><div class="card panel">
     <p class="small muted" style="margin:0 0 10px;max-width:65ch">Removes your whole library ${Persist.mode === "cloud" ? "from your Claude account for this page" : "from this browser"}. ${Sync.active() ? "Your cloud copy is separate: delete it from Backup &amp; sync if you want it gone too. " : ""}Export first if you want to keep anything.</p>
     <button class="btn danger" data-act="wipe">Delete all my data…</button></div></section>
-    <p class="tiny muted" style="margin:28px 0 0">ReelNest · an independent personal tracker, not affiliated with any streaming service.</p>`;
+    <p class="tiny muted" style="margin:28px 0 0">ReelNest · an independent personal tracker, not affiliated with any streaming service.</p>
+    <p class="tiny muted" style="margin:4px 0 0" data-app-version>ReelNest version ${APP_VERSION}</p>`;
   return h;
 }
 // ---------- Link a manual title to its catalog entry (preview first; progress is never dropped) ----------
