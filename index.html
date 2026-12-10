@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i37veafufRV0STOrJoerEOAZLXNoYx21SRY8pcLKeVI=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbuIFPKrPeDkiIz1BP6fH7wU4AhJeV34m//l2F8p7Nw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -342,37 +342,59 @@ a.btn { text-decoration: none; color: inherit; }
 .menu { position: relative; }
 .menu-pop {
   position: absolute; right: 0; top: 100%; z-index: 30; min-width: 230px; padding: 6px; display: grid;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+  background: var(--elevated); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-2);
 }
-.menu-pop button { border: 0; background: none; text-align: left; padding: 11px 12px; border-radius: 10px; font-weight: 500; }
+.menu-pop button { border: 0; background: none; text-align: left; padding: 0 12px; min-height: 44px; border-radius: 10px; font-weight: 550; }
 .menu-pop button:hover { background: var(--surface-2); }
 
 /* ---------- overlay ---------- */
-.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(10, 8, 6, .5); display: grid; align-items: end; justify-items: center; }
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(8, 8, 10, .52); display: grid; align-items: end; justify-items: center; }
 @media (min-width: 720px) { .scrim { align-items: center; } }
 .sheet {
-  width: min(560px, 100%); max-height: 88vh; overflow: auto; background: var(--surface); color: var(--ink);
-  border-radius: 26px 26px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 16px;
+  position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto; background: var(--surface); color: var(--ink);
+  border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 16px; box-shadow: var(--shadow-2);
 }
-@media (min-width: 720px) { .sheet { border-radius: 26px; } }
-.sheet h2 { font-size: 22px; font-weight: 800; }
+.sheet::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--line-strong); }
+@media (min-width: 720px) { .sheet { border-radius: var(--r-lg); } .sheet::before { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .scrim { animation: fade .2s ease-out; }
+  .sheet { animation: sheet-up .28s var(--ease); }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
+}
+.sheet h2 { font-size: var(--fs-t2); font-weight: 800; }
 .sheet .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 60;
-  display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 12px 12px 12px 18px;
-  background: var(--ink); color: var(--bg); border-radius: 16px; box-shadow: var(--shadow); font-weight: 600;
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 24px); padding: 8px 8px 8px 18px; min-height: 56px;
+  background: var(--ink); color: var(--bg); border-radius: var(--r-md); box-shadow: var(--shadow-2); font-weight: 650; font-size: var(--fs-sec); overflow: hidden;
 }
 @media (min-width: 900px) { .toast { bottom: 28px; left: calc(50% + 124px); } }
-.toast button { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 8px 14px; font-weight: 700; }
-.toast .x { background: transparent; color: var(--bg); padding: 8px; }
-.empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 40px 16px; }
-.empty h3 { font-size: 22px; font-weight: 800; }
+.toast > span { flex: 1; min-width: 0; }
+.toast button { border: 0; background: color-mix(in srgb, var(--bg) 18%, transparent); color: var(--bg); border-radius: 999px; min-height: 40px; padding: 0 16px; font-weight: 750; }
+.toast button:hover { background: color-mix(in srgb, var(--bg) 28%, transparent); }
+.toast .x { background: transparent; color: var(--bg); padding: 0 10px; }
+/* Undo toasts drain a thin bar while they wait; touching or focusing the toast pauses it (the timer pauses too). */
+.toast.timing::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .4; transform-origin: left;
+  animation: toast-drain var(--toast-ms, 4000ms) linear forwards; }
+.toast.held::after { animation: none; opacity: 0; }
+@keyframes toast-drain { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast.timing::after { display: none; } }
+.empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 48px 20px; border-radius: var(--r-lg); background: var(--surface); border: 1px dashed var(--line-strong); margin-top: 12px; }
+.empty h3 { font-size: var(--fs-t3); font-weight: 800; }
 .empty p { max-width: 46ch; margin: 0; color: var(--ink-muted); }
 .empty .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 .cal-day { display: grid; gap: 4px; }
 .cal-day h3 { font-size: var(--fs-sec); font-weight: 700; color: var(--ink-2); font-family: var(--font-body); padding: 10px 8px 2px; }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
 details summary { cursor: pointer; font-weight: 600; }
+.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary > span { flex: 1; display: grid; gap: 2px; font-weight: 400; } .fold > summary b { font-size: var(--fs-body); }
+.fold > summary svg { width: 22px; height: 22px; flex: none; color: var(--ink-muted); transition: transform .2s; }
+.fold[open] > summary svg { transform: rotate(180deg); }
+.danger-zone { margin-top: 40px; }
+.danger-zone .card { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.btn.danger { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); }
 
 .signin { display: grid; gap: 16px; max-width: 440px; }
 .gsi-slot { min-height: 44px; display: flex; align-items: center; }
@@ -382,7 +404,7 @@ details summary { cursor: pointer; font-weight: 600; }
 .email-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .email-row .btn { min-height: 48px; }
 @media (max-width: 380px) { .email-row { grid-template-columns: 1fr; } }
-.divider-or { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); font-size: var(--fs-cap); text-transform: uppercase; letter-spacing: .06em; }
+.divider-or { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); font-size: var(--fs-cap); font-weight: 600; }
 .divider-or::before, .divider-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 /* ---------- cast ---------- */
 .cast-row { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 116px; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
@@ -2440,7 +2462,8 @@ function viewProfile() {
   </div></section>`;
 
   if (!IN_SANDBOX) {
-    h += `<section class="section"><div class="section-head"><h2>Catalog</h2></div><div class="card panel">
+    const catOpen = UI.catalogOpen ?? (!Catalog.shared() || !!Catalog.key() || !!Catalog.relay());
+    h += `<section class="section"><details class="card panel fold" id="catalog-fold" ${catOpen ? "open" : ""}><summary><span><b>Catalog connection</b><span class="small muted">Advanced. The shared connection works without setup.</span></span>${I.chev}</summary>
       <p class="small" style="margin:0">Search and episode lists come from TMDB. ${Catalog.shared()
         ? "This site includes a shared catalog connection, so no key is needed. You can optionally add your own free key from themoviedb.org › Settings › API."
         : "Get a free API key at themoviedb.org › Settings › API (a VPN may be needed just to sign up from India)."}
@@ -2455,7 +2478,7 @@ function viewProfile() {
       <div class="field"><label for="tmdb-lang">Title language</label><input id="tmdb-lang" class="input" value="${esc(s.lang)}" placeholder="en-US, hi-IN, ja-JP"><span class="tiny muted">Only picks which translation of titles to show. Search still covers every country and language.</span></div>
       <div><button class="btn primary" data-act="save-catalog">Save</button></div>
       <p class="tiny muted" style="margin:0">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-      <p class="tiny muted" style="margin:0" data-app-version>ReelNest version ${APP_VERSION}</p></div></section>`;
+      <p class="tiny muted" style="margin:0" data-app-version>ReelNest version ${APP_VERSION}</p></details></section>`;
   }
 
   h += `<section class="section"><div class="section-head"><h2>Privacy</h2></div><div class="card panel small" style="gap:10px">
@@ -2465,7 +2488,7 @@ function viewProfile() {
     <div><b>In the cloud, only if you sign in</b><br><span class="muted">Your email address and a copy of your library, history, ratings, notes, manual titles and preferences, stored in the Supabase project configured for this site. Your own TMDB key and relay address only if you turn on “Sync my key to my account” (currently ${Sync.catalogMode() === "on" || (Sync.catalogMode() === "legacy" && (Catalog.key() || Catalog.relay())) ? "on" : "off"}).</span></div>
     <div><b>Other services this app contacts</b><br><span class="muted">${Catalog.shared() ? "This site's catalog relay (a Supabase function: it sees your searches, the titles you open and your IP address, which it uses only for rate limiting in a one-way-hashed form), or " : ""}TMDB directly (your searches, the titles you open, your own API key if you added one) or your own relay instead; Wikipedia's search, only when a search finds nothing close, to correct the spelling (just the words you typed are sent); poster images from TMDB's image servers, falling back to the public image proxy wsrv.nl when those are blocked (it sees which poster is requested); Google Fonts for the typeface. YouTube, IMDb and TMDB pages open only when you tap their links.</span></div>`}
   </div></section>
-    <section class="section"><div class="section-head"><h2>Delete data</h2></div><div>
+    <section class="section danger-zone"><div class="section-head"><h2>Delete data</h2></div><div class="card panel">
     <p class="small muted" style="margin:0 0 10px;max-width:65ch">Removes your whole library ${Persist.mode === "cloud" ? "from your Claude account for this page" : "from this browser"}. ${Sync.active() ? "Your cloud copy is separate: delete it from Backup &amp; sync if you want it gone too. " : ""}Export first if you want to keep anything.</p>
     <button class="btn danger" data-act="wipe">Delete all my data…</button></div></section>
     <p class="tiny muted" style="margin:28px 0 0">ReelNest · an independent personal tracker, not affiliated with any streaming service.</p>`;
@@ -3280,12 +3303,13 @@ function offerReload() {
 function toast(msg, undo) {
   const root = document.getElementById("toast-root");
   clearTimeout(toastTimer);
-  root.innerHTML = `<div class="toast fade-in" role="status"><span>${esc(msg)}</span>${undo ? `<button data-act="undo">Undo</button>` : ""}<button class="x" data-act="toast-close" aria-label="Dismiss">${I.x.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
+  root.innerHTML = `<div class="toast fade-in${undo ? " timing" : ""}" role="status" style="--toast-ms:${undo ? 4000 : 2500}ms"><span>${esc(msg)}</span>${undo ? `<button data-act="undo">Undo</button>` : ""}<button class="x" data-act="toast-close" aria-label="Dismiss">${I.x.replace("<svg", '<svg width="18" height="18"')}</button></div>`;
   toast.undo = undo || null;
   const ms = undo ? 4000 : 2500, hide = () => { root.innerHTML = ""; toast.undo = null; };
   toastTimer = setTimeout(hide, ms);
   const el = root.firstElementChild; // stays while your finger or mouse is on it
-  if (el) { const hold = () => clearTimeout(toastTimer), go = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, 1500); };
+  if (el) { const hold = () => { clearTimeout(toastTimer); el.classList.add("held"); },
+      go = () => { clearTimeout(toastTimer); el.classList.remove("held"); if (undo) { el.style.setProperty("--toast-ms", "1500ms"); el.classList.remove("timing"); void el.offsetWidth; el.classList.add("timing"); } toastTimer = setTimeout(hide, 1500); };
     el.addEventListener("pointerenter", hold); el.addEventListener("pointerdown", hold); el.addEventListener("focusin", hold);
     el.addEventListener("pointerleave", go); el.addEventListener("focusout", go); }
 }
@@ -4047,6 +4071,8 @@ document.addEventListener("focusout", (ev) => {
     if (S.states[id] && (S.states[id].notes || null) !== v) { const u = setField(id, "notes", v); toast("Notes saved", () => { u(); render(); }); }
   }
 });
+// Remember whether the Catalog section is folded, so a re-render doesn't close it while you type.
+document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "catalog-fold") UI.catalogOpen = ev.target.open; }, true);
 // Only for a hash typed or linked by hand; Back/Forward between ReelNest's own entries are handled by popstate.
 window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (!Nav.st() && TABS.some((t) => t[0] === h)) { Nav.reset(h); go(h, true); } });
 
