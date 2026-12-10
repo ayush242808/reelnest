@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbuIFPKrPeDkiIz1BP6fH7wU4AhJeV34m//l2F8p7Nw=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4mKQwO3wegaoDqIhbQu5bLfphYG3ajxckk2cJPpDOrs=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -642,7 +642,7 @@ a.sc:hover { border-color: var(--ink-muted); }
 <div id="overlay"></div>
 <div id="toast-root" aria-live="polite"></div>
 
-<script src="config.js?v=41"></script>
+<script src="config.js?v=42"></script>
 <script>
 "use strict";
 /* ======================================================================
@@ -684,7 +684,7 @@ const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} mi
 const langName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(c) || c; } catch { return c; } };
 const countryName = (c) => { if (!c) return null; try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c.toUpperCase()) || c; } catch { return c; } };
 const hashHue = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
-const APP_VERSION = 41; // keep in step with sw.js CACHE and config.js?v=
+const APP_VERSION = 42; // keep in step with sw.js CACHE and config.js?v=
 const storage = {
   get(k) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -2486,7 +2486,7 @@ function viewProfile() {
     <div><b>On this device</b><br><span class="muted">Your library, watch history, ratings, notes, manual titles and preferences${IN_SANDBOX ? "" : ", plus your TMDB key and relay address (these never leave this browser except to TMDB or your relay)"}.</span></div>
     ${IN_SANDBOX ? `<div><b>Inside Claude</b><br><span class="muted">Your library is saved to your Claude account, private to you. This page contacts no other service.</span></div>` : `
     <div><b>In the cloud, only if you sign in</b><br><span class="muted">Your email address and a copy of your library, history, ratings, notes, manual titles and preferences, stored in the Supabase project configured for this site. Your own TMDB key and relay address only if you turn on “Sync my key to my account” (currently ${Sync.catalogMode() === "on" || (Sync.catalogMode() === "legacy" && (Catalog.key() || Catalog.relay())) ? "on" : "off"}).</span></div>
-    <div><b>Other services this app contacts</b><br><span class="muted">${Catalog.shared() ? "This site's catalog relay (a Supabase function: it sees your searches, the titles you open and your IP address, which it uses only for rate limiting in a one-way-hashed form), or " : ""}TMDB directly (your searches, the titles you open, your own API key if you added one) or your own relay instead; Wikipedia's search, only when a search finds nothing close, to correct the spelling (just the words you typed are sent); poster images from TMDB's image servers, falling back to the public image proxy wsrv.nl when those are blocked (it sees which poster is requested); Google Fonts for the typeface. YouTube, IMDb and TMDB pages open only when you tap their links.</span></div>`}
+    <div><b>Other services this app contacts</b><br><span class="muted">${Catalog.shared() ? "This site's catalog relay (a Supabase function: it sees your searches, the titles you open and your IP address, which it uses only for rate limiting in a one-way-hashed form), or " : ""}TMDB directly (your searches, the titles you open, your own API key if you added one) or your own relay instead; Wikipedia's search, only when a search finds nothing close, to correct the spelling (just the words you typed are sent); poster images from TMDB's image servers, falling back to the public image proxy wsrv.nl when those are blocked (it sees which poster is requested). No web fonts are downloaded: the app uses your device's own typeface. YouTube, IMDb and TMDB pages open only when you tap their links.</span></div>`}
   </div></section>
     <section class="section danger-zone"><div class="section-head"><h2>Delete data</h2></div><div class="card panel">
     <p class="small muted" style="margin:0 0 10px;max-width:65ch">Removes your whole library ${Persist.mode === "cloud" ? "from your Claude account for this page" : "from this browser"}. ${Sync.active() ? "Your cloud copy is separate: delete it from Backup &amp; sync if you want it gone too. " : ""}Export first if you want to keep anything.</p>

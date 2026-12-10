@@ -88,7 +88,7 @@ The anon key is meant to be public. Data is protected on the server by Row Level
 | **On the device** | The whole library, plus your own TMDB key and relay address if you added them, and your sign-in session |
 | **In the cloud** (only if signed in) | Your email address and a copy of the library and preferences. Your own TMDB key and relay address only if you opted in to key syncing |
 | **Backup files** | Library, history and preferences. Never the TMDB key, relay address or sign-in session |
-| **Other services** | The shared relay (this project's Supabase function: searches, opened titles, and your IP address, kept only as a one-way hash for rate limiting) or TMDB directly (searches, opened titles, your own key) or your own relay; poster image hosts, including wsrv.nl as a fallback proxy; Google Fonts. YouTube, IMDb and TMDB pages open only when you tap their links. |
+| **Other services** | The shared relay (this project's Supabase function: searches, opened titles, and your IP address, kept only as a one-way hash for rate limiting) or TMDB directly (searches, opened titles, your own key) or your own relay; poster image hosts, including wsrv.nl as a fallback proxy. (No web fonts: the app uses your device's own font.) YouTube, IMDb and TMDB pages open only when you tap their links. |
 
 ## Backup files
 

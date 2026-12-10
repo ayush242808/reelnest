@@ -1,5 +1,5 @@
 // ReelNest offline cache: the app shell works offline; TMDB requests always go to the network.
-const CACHE = "reelnest-v41";
+const CACHE = "reelnest-v42";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
@@ -14,7 +14,7 @@ self.addEventListener("fetch", (e) => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("./index.html"))));
     return;
   }
-  if (url.hostname === "image.tmdb.org" || url.hostname === "media.themoviedb.org" || url.hostname === "wsrv.nl" || url.hostname === "images.weserv.nl" || url.pathname.startsWith("/img/") || url.hostname.endsWith("gstatic.com") || url.hostname === "fonts.googleapis.com") {
+  if (url.hostname === "image.tmdb.org" || url.hostname === "media.themoviedb.org" || url.hostname === "wsrv.nl" || url.hostname === "images.weserv.nl" || url.pathname.startsWith("/img/")) {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => {
       const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; })));
   }

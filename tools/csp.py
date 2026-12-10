@@ -18,8 +18,8 @@ h = base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode
 policy = "; ".join([
     "default-src 'self'",
     f"script-src 'self' 'sha256-{h}' https://accounts.google.com/gsi/client",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+    "font-src 'self'",
     "img-src 'self' https: data: blob:",
     "connect-src 'self' https:",          # Supabase, TMDB, and a user-chosen https relay
     "frame-src https://accounts.google.com/gsi/",
