@@ -195,18 +195,16 @@ with sync_playwright() as p:
     check("tiles: pressing again removes it (still in library badge)", pg.evaluate("__reelnest.S.states['tmdb:movie:20453'].watchlist") is False and "In library" in tiles.nth(0).locator(".dtile-badge").inner_text())
     pg.locator(".toast [data-act=undo]").click(); pg.wait_for_timeout(200)
     check("tiles: undo restores watchlist", pg.evaluate("__reelnest.S.states['tmdb:movie:20453'].watchlist") is True)
-    # hover tilt
+    # hover: the poster lifts with a soft shadow (the v41 3D tilt and accent glow were removed in the v42 redesign)
     bb = tiles.nth(1).bounding_box()
-    pg.mouse.move(bb["x"] + bb["width"] * 0.85, bb["y"] + bb["height"] * 0.2); pg.wait_for_timeout(120)
-    pg.mouse.move(bb["x"] + bb["width"] * 0.9, bb["y"] + bb["height"] * 0.15); pg.wait_for_timeout(500)
-    ry = pg.evaluate("document.querySelectorAll('.dtile')[1].style.getPropertyValue('--ry')")
-    tr = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1]).transform")
-    check("tiles: hover tilts toward the pointer and lifts", ry not in ("", "0.00deg") and tr != "none", (ry, tr))
+    pg.mouse.move(bb["x"] + bb["width"] * 0.5, bb["y"] + bb["height"] * 0.4); pg.wait_for_timeout(400)
+    tr = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1].querySelector('.poster')).transform")
+    check("tiles: hover lifts the poster", tr != "none", tr)
     glow = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1].querySelector('.poster')).boxShadow")
-    check("tiles: hover adds a soft shadow/glow", "rgba" in glow or "rgb" in glow, glow)
+    check("tiles: hover adds a soft shadow", "rgb" in glow, glow)
+    check("tiles: no 3D tilt any more", pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1]).transform") == "none")
     pg.screenshot(path="/home/claude/webtest/f2-discover-hover-dark.png")
-    pg.mouse.move(5, 5); pg.wait_for_timeout(600)
-    check("tiles: tilt resets when the pointer leaves", pg.evaluate("document.querySelectorAll('.dtile')[1].style.getPropertyValue('--ry')") == "")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(400)
     # keyboard
     pg.locator("#disc-q").focus()
     found = None
@@ -231,9 +229,9 @@ with sync_playwright() as p:
     ctx, pg, errs = new_page(b, 1280, 900, reduced=True)
     go_discover(pg); bb = pg.locator(".dtile").nth(1).bounding_box()
     pg.mouse.move(bb["x"] + bb["width"] * 0.85, bb["y"] + 30); pg.wait_for_timeout(120); pg.mouse.move(bb["x"] + bb["width"] * 0.9, bb["y"] + 40); pg.wait_for_timeout(400)
-    tr = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1]).transform")
+    tr = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1].querySelector('.poster')).transform")
     glow = pg.evaluate("getComputedStyle(document.querySelectorAll('.dtile')[1].querySelector('.poster')).boxShadow")
-    check("tiles: reduced motion -> no tilt/lift, static highlight instead", tr == "none" and "rgb" in glow, (tr, glow))
+    check("tiles: reduced motion -> no lift, static shadow instead", tr == "none" and "rgb" in glow, (tr, glow))
     ctx.close()
 
     for (w, h, name, mn) in [(820, 1180, "tablet", 4), (375, 812, "phone", 2)]:
