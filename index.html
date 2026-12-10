@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1us+cT0uNu3cq6exV/szkeJnj2QJxLQ+bmncJqDFvJk=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121214">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ReelNest</title>
@@ -88,35 +89,41 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; le
 /* ---------- app shell ---------- */
 .shell { display: grid; grid-template-columns: 1fr; min-height: 100%; }
 .side { display: none; }
-main { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); max-width: 1120px; width: 100%; min-width: 0; margin: 0 auto; }
-.topbar { display: flex; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 0 12px; }
-.topbar h1 { font-size: 30px; font-weight: 800; flex: 1; }
+main { padding: 0 16px calc(100px + env(safe-area-inset-bottom)); max-width: 1120px; width: 100%; min-width: 0; margin: 0 auto; }
+.topbar { display: flex; align-items: center; gap: 8px; padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
+.topbar h1 { font-size: var(--fs-lt); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; flex: 1; }
+/* Phones and tablets: a full-width bar docked to the bottom edge (not floating), with room for 5 labelled tabs. */
 .tabbar {
-  position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px;
-  background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 6px max(4px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-right));
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border-top: 1px solid var(--glass-line);
 }
 .tab {
-  display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 0; background: none; border-radius: 18px;
-  color: var(--ink-muted); font-size: var(--fs-cap); font-weight: 600; min-height: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 54px; padding: 2px 0;
+  border: 0; background: none; border-radius: 14px; color: var(--ink-muted); font-size: 12px; font-weight: 650; letter-spacing: 0; touch-action: manipulation;
 }
-.tab svg { width: 24px; height: 24px; }
-@media (max-width: 460px) { .tab { font-size: var(--fs-cap); padding: 8px 0; letter-spacing: -0.1px; } .tab svg { width: 22px; height: 22px; } .tabbar { left: 6px; right: 6px; padding: 4px; gap: 0; } }
-.tab[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
-.tab[aria-current="page"] svg { color: var(--accent); }
+.tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab svg { width: 24px; height: 24px; padding: 3px 14px; box-sizing: content-box; border-radius: 999px; transition: background .2s var(--ease), color .2s; }
+@media (min-width: 380px) { .tab { font-size: 13px; } }
+.tab:active svg { transform: scale(.92); }
+.tab[aria-current="page"] { color: var(--accent-text); font-weight: 750; }
+.tab[aria-current="page"] svg { color: var(--accent-text); background: var(--accent-soft); stroke-width: 2.3; }
+@media (hover: hover) { .tabbar .tab:not([aria-current="page"]):hover { color: var(--ink); } .tabbar .tab:not([aria-current="page"]):hover svg { background: var(--surface-2); } }
 @media (min-width: 900px) {
-  .shell { grid-template-columns: 236px 1fr; }
+  .shell { grid-template-columns: 248px 1fr; }
   .tabbar { display: none; }
-  main { padding: 0 32px 48px; }
+  main { padding: 0 40px 56px; }
   .side {
-    display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; padding: 28px 16px;
+    display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; padding: 28px 12px;
     border-right: 1px solid var(--line); background: var(--surface);
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 22px; padding: 0 10px 22px; }
-  .side .tab { display: flex; justify-content: flex-start; gap: 12px; font-size: 16px; padding: 10px 12px; min-height: 46px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: -0.02em; padding: 0 12px 24px; }
+  .side .tab { flex-direction: row; justify-content: flex-start; gap: 12px; font-size: var(--fs-sec); padding: 0 12px; min-height: 44px; border-radius: var(--r-xs); color: var(--ink-2); }
+  .side .tab svg { width: 20px; height: 20px; padding: 0; background: none; }
   .side .tab:hover { background: var(--surface-2); color: var(--ink); }
-  .side .foot { margin-top: auto; padding: 10px; font-size: 13px; color: var(--ink-muted); }
+  .side .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
+  .side .foot { margin-top: auto; padding: 12px; font-size: var(--fs-cap); color: var(--ink-muted); }
 }
 
 /* ---------- primitives ---------- */
@@ -334,11 +341,11 @@ a.btn { text-decoration: none; color: inherit; }
 .sheet h2 { font-size: 22px; font-weight: 800; }
 .sheet .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 60;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 60;
   display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 12px 12px 12px 18px;
   background: var(--ink); color: var(--bg); border-radius: 16px; box-shadow: var(--shadow); font-weight: 600;
 }
-@media (min-width: 900px) { .toast { bottom: 28px; left: calc(50% + 118px); } }
+@media (min-width: 900px) { .toast { bottom: 28px; left: calc(50% + 124px); } }
 .toast button { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 8px 14px; font-weight: 700; }
 .toast .x { background: transparent; color: var(--bg); padding: 8px; }
 .empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 40px 16px; }
@@ -591,7 +598,7 @@ a.sc:hover { border-color: var(--ink-muted); }
 <body>
 <div class="shell">
   <nav class="side" aria-label="Main">
-    <div class="brand" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32"><circle cx="16" cy="14" r="10" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M13 9.5l7 4.5-7 4.5z" fill="var(--accent)"/><path d="M7 25q9 5 18 0" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/></svg>ReelNest</div>
+    <div class="brand" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="var(--ink)"/><path d="M12.5 9.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z" fill="var(--bg)"/></svg>ReelNest</div>
     <div id="side-tabs"></div>
     <div class="foot" id="side-foot"></div>
   </nav>
