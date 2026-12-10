@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JoxU6di6kdL17+/kSY6caaJXW/q60+AE/bTz4DcAmJE=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+B30WrTwRaMRnusOC1q9XwPJv3mHin5HlBM/V/5xijA=' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
@@ -262,15 +262,26 @@ textarea.input { min-height: 96px; resize: vertical; }
 .meta-line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 
 /* ---------- detail ---------- */
-.detail-hero { position: relative; margin: 0 -16px; padding: calc(12px + env(safe-area-inset-top)) 16px 20px; overflow: hidden; }
+.detail-hero { position: relative; margin: 0 -16px; padding: 0 16px 8px; overflow: hidden; }
 .detail-hero::before {
-  content: ""; position: absolute; inset: 0; background: var(--hero, var(--surface-2)); opacity: .9;
-  mask-image: linear-gradient(to bottom, #000 30%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 300px; background: var(--hero, var(--surface-2));
+  mask-image: linear-gradient(to bottom, #000 40%, transparent); -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
 }
 .detail-hero > * { position: relative; }
-.detail-hero .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38;
-  mask-image: linear-gradient(to bottom, #000 35%, transparent 95%); -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 95%); }
-:root[data-theme="light"] .detail-hero .backdrop { opacity: .22; }
+/* Backdrop is the hero: full strength at the top, fading into the page before any text starts. */
+.detail-hero .backdrop { position: absolute; inset: 0 0 auto 0; width: 100%; height: 300px; object-fit: cover; opacity: 1;
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 85%); }
+.detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: calc(10px + env(safe-area-inset-top)); }
+.detail-bar > div { display: flex; align-items: center; gap: 6px; }
+.detail-bar .back-btn { padding: 0 14px 0 8px; }
+/* Controls over the picture use a dark backing so white text never sits on a light or busy image. */
+.detail-bar .btn.ghost, .detail-bar .icon-btn, .detail-bar .btn.ghost.ni-btn { background: var(--scrim-ink); color: #fff; border-color: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+.detail-bar .btn.ghost:hover, .detail-bar .icon-btn:hover { background: rgba(12, 12, 14, .82); }
+.detail-bar .btn.ghost.ni-btn.on { background: #fff; color: #9b1c12; }
+.hero-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 16px; max-width: 520px; }
+.hero-actions .btn { min-height: 50px; border-radius: var(--r-sm); font-size: var(--fs-sec); }
+.hero-actions .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 .tagline { font-style: italic; color: var(--ink-muted); font-size: 17px; }
 .score { display: flex; align-items: baseline; gap: 8px; }
 .score b { font-family: var(--font-display); font-size: 22px; color: var(--accent); }
@@ -284,13 +295,16 @@ textarea.input { min-height: 96px; resize: vertical; }
 .facts dt { color: var(--ink-muted); font-weight: 600; font-size: 14px; }
 .facts dd { margin: 0; }
 a.btn { text-decoration: none; color: inherit; }
-.detail-head { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: end; margin-top: 8px; }
-@media (min-width: 720px) { .detail-head { grid-template-columns: 180px 1fr; gap: 28px; } .detail-hero { margin: 0 -32px; padding-left: 32px; padding-right: 32px; } }
-.detail-head h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; line-height: 1.05; }
+.detail-head { display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: end; margin-top: 120px; }
+.detail-head > .poster { box-shadow: var(--shadow-2); border-radius: var(--r-sm); }
+@media (min-width: 720px) { .detail-head { grid-template-columns: 180px 1fr; gap: 28px; margin-top: 150px; } .detail-hero { margin: 0 -40px; padding-left: 40px; padding-right: 40px; }
+  .detail-hero::before, .detail-hero .backdrop { height: 400px; } }
+.detail-head h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; }
 .detail-cols { display: grid; gap: 20px; }
 @media (min-width: 980px) { .detail-cols { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; } }
 .panel { padding: 18px; display: grid; gap: 16px; }
-.panel h3 { font-size: 18px; font-weight: 700; }
+.panel h3 { font-size: var(--fs-t3); font-weight: 750; }
+.card.panel { border-radius: var(--r-md); }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: 999px; }
 .seg button { flex: 1 0 auto; border: 0; background: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; font-weight: 650; font-size: var(--fs-sec); color: var(--ink-2); white-space: nowrap; transition: background .2s var(--ease), color .2s; }
 .seg button:hover { color: var(--ink); }
@@ -301,21 +315,24 @@ a.btn { text-decoration: none; color: inherit; }
 .switch[aria-checked="true"] { background: var(--accent); }
 .switch[aria-checked="true"]::after { left: 24px; }
 .rating { display: flex; gap: 4px; flex-wrap: wrap; }
-.rating button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
+.rating button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
 .rating button:hover { border-color: var(--accent); }
 .rating button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .season { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.season-head { min-height: 64px; }
 .season-head { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; }
 .season-head:hover { background: var(--surface-2); }
 .season-head .t { font-weight: 700; font-size: 17px; }
 .season-body { border-top: 1px solid var(--line); }
-.ep-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: start; padding: 10px 8px 10px 10px; border-top: 1px solid var(--line); }
+.ep-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; align-items: start; padding: 12px 10px 12px 12px; border-top: 1px solid var(--line); }
 .ep-row:first-child { border-top: 0; }
 .check {
   width: 36px; height: 36px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; color: transparent;
   transition: background .12s, border-color .12s;
 }
+.check { border-color: var(--line-strong); }
 .check:hover { border-color: var(--accent); }
+.check:active { transform: scale(.92); }
 .check[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .check[disabled] { opacity: .4; cursor: not-allowed; }
 .check svg { width: 20px; height: 20px; }
@@ -493,15 +510,15 @@ details summary { cursor: pointer; font-weight: 600; }
 .sb-n1 { grid-template-columns: minmax(0, 200px); } .sb-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sb-n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 560px) { .sb-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .sc { display: grid; gap: 1px; min-width: 0; padding: 10px 12px; border-radius: 14px; color: inherit; text-decoration: none;
-  background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  background: var(--surface); border: 1px solid var(--line); }
 a.sc:hover { border-color: var(--ink-muted); }
 .sc.on { border-color: color-mix(in srgb, var(--accent) 65%, transparent); background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
-.sc-l { font-size: var(--fs-cap); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
-.sc-n { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1.15; color: var(--ink); }
-.sc.on .sc-n { color: var(--accent); } .sc.dim .sc-n { color: var(--ink-muted); }
+.sc-l { font-size: var(--fs-cap); font-weight: 700; color: var(--ink-muted); }
+.sc-n { font-family: var(--font-display); font-size: var(--fs-t2); font-weight: 800; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sc.on .sc-n { color: var(--accent-text); } .sc.dim .sc-n { color: var(--ink-muted); }
 .sc-s { font-size: var(--fs-cap); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn.ghost.ni-btn { color: var(--ink); font-weight: 600; font-size: 14px; min-height: 38px; padding: 6px 14px; border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+}
 .btn.watching-on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: var(--accent); color: var(--ink); }
 .ni-btn svg { width: 16px; height: 16px; }
 .btn.ghost.ni-btn.on { color: var(--warn); }
@@ -2617,7 +2634,7 @@ function viewDetail(id) {
       </div>
       ${(w.genres || []).length ? `<div class="small muted">${esc(w.genres.join(" · "))}</div>` : ""}
       ${w.releaseDate && w.releaseDate > t ? `<div class="small" style="color:var(--accent);font-weight:700">${w.type === "MOVIE" ? "Releases" : "Premieres"} ${esc(fmtDate(w.releaseDate))}</div>` : ""}
-    </div></div>${detailRatings(w, x)}</div>`;
+    </div></div>${detailRatings(w, x)}${heroActions(w, st)}</div>`;
 
   h += `<div class="detail-cols" style="margin-top:8px"><div style="display:grid;gap:20px;min-width:0">`;
   if (w.type === "SERIES") {
@@ -2642,7 +2659,7 @@ function viewDetail(id) {
         <span>Setting a status never adds episode watches by itself.</span><div><button class="btn" data-act="complete-aired" data-id="${esc(id)}">Mark ${missingAired.length} aired episodes watched…</button></div></div></div>` : ""}
     </div>`;
     const seasonNums = [...new Set([...(S.seasons[id] || []).map((s) => s.number), ...eps.map((e) => e.season)])].sort((a, b) => (a === 0) - (b === 0) || a - b);
-    h += `<div style="display:grid;gap:10px"><div class="section-head"><h2 style="flex:1;font-size:21px">Seasons</h2>${w.isManual ? `<button class="btn" data-act="add-eps" data-id="${esc(id)}">${I.plus} Add episodes</button>` : ""}</div>`;
+    h += `<div style="display:grid;gap:10px"><div class="section-head"><h2 style="flex:1">Seasons</h2>${w.isManual ? `<button class="btn" data-act="add-eps" data-id="${esc(id)}">${I.plus} Add episodes</button>` : ""}</div>`;
     if (!seasonNums.length) h += `<div class="banner">${w.isManual ? "No episodes yet. Add seasons and episodes to track them." : ls === "loading" || (!ls && Catalog.status() === "ready") ? "Loading seasons…" : ls === "done" ? "The catalog has no season information for this yet." : "Season information is unavailable right now."}</div>`;
     // Open the first season with an aired unwatched episode; otherwise the first with anything unwatched; otherwise the first.
     const firstOpen = seasonNums.find((n) => eps.some((e) => e.season === n && !watched.has(e.id) && airState(e.airDate, t) === "aired" && !isSpecial(e)))
@@ -2694,6 +2711,14 @@ function viewDetail(id) {
   h += `<p class="tiny muted" style="margin:0">${w.isManual ? (w.demo ? "Demo title with made-up details, for trying the app. Delete it any time." : "Manual entry: details added by you, not from a catalog.") : `Data from TMDB${w.fetchedAt ? ", updated " + esc(fmtDate(dayOfMillis(w.fetchedAt))) : ""}. This product uses the TMDB API but is not endorsed or certified by TMDB.`}</p>`;
   h += `</div><div style="display:grid;gap:20px">${libraryPanel(w, st)}</div></div>`;
   return h;
+}
+/** The two things people do most on a title page, placed right under the scores (the full controls stay in Your library). */
+function heroActions(w, st) {
+  const onWl = !!(st && st.watchlist), seen = w.type === "MOVIE" && movieWatches(w.id).length > 0;
+  return `<div class="hero-actions">
+    <button class="btn ${onWl ? "on" : ""}" data-act="hero-wl" data-id="${esc(w.id)}" aria-pressed="${onWl}">${I.bookmark.replace("<svg", '<svg width="20" height="20"')}${onWl ? "On watchlist" : "Watchlist"}</button>
+    ${w.type === "MOVIE" ? `<button class="btn primary" data-act="hero-watch" data-id="${esc(w.id)}">${I.check.replace("<svg", '<svg width="20" height="20"')}${seen ? "Watch again" : "Mark watched"}</button>` : ""}
+  </div>`;
 }
 const certFor = (x) => (x && x.certs ? x.certs[region()] || null : x && x.certification && x.certification.region === region() ? x.certification.value : null);
 
@@ -3146,7 +3171,7 @@ function backBar(w) {
   const ni = w ? (dismissed(w.id)
     ? `<button class="btn ghost ni-btn on" data-act="not-interested" data-id="${esc(w.id)}" aria-pressed="true" title="You marked this Not interested. Tap to undo.">${I.x}<span>Not interested</span></button>`
     : `<button class="btn ghost ni-btn" data-act="not-interested" data-id="${esc(w.id)}" aria-pressed="false" title="Hide it from Discover for good">${I.x}<span>Not interested</span></button>`) : "";
-  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(4px + env(safe-area-inset-top))"><button class="btn ghost" data-act="back" style="padding-left:6px">${I.back.replace("<svg", '<svg width="22" height="22"')} Back</button><div style="display:flex;align-items:center;gap:4px">${ni}${menu}</div></div>`;
+  return `<div class="detail-bar"><button class="btn ghost back-btn" data-act="back">${I.back.replace("<svg", '<svg width="22" height="22"')} Back</button><div style="display:flex;align-items:center;gap:4px">${ni}${menu}</div></div>`;
 }
 function epRow(w, e, isW, t) {
   const a = airState(e.airDate, t);
@@ -3687,6 +3712,8 @@ const act = {
   },
   "lib-ni": () => { UI.lib.interest = UI.lib.interest === "NOT_INTERESTED" ? null : "NOT_INTERESTED"; render(); },
   "lib-add": (d) => { ensureState(d.id); Persist.touch(d.id); render(); toast("Added to library"); },
+  "hero-wl": (d) => { const v = !(S.states[d.id] && S.states[d.id].watchlist); const u = setField(d.id, "watchlist", v); render(); toast(v ? "Added to watchlist" : "Removed from watchlist", () => { u(); render(); }); },
+  "hero-watch": (d) => act["movie-watch"](d),
   "lib-add-watchlist": (d) => { const u = setField(d.id, "watchlist", true); render(); toast("Added to watchlist", () => { u(); render(); }); },
   "movie-watch": (d) => openWatch({ id: d.id, ep: null, date: today(), rewatch: movieWatches(d.id).length > 0 }),
   "watch-ep-new": (d) => { const was = watchedSet(d.id).has(d.ep); UI.menu = null; openWatch({ id: d.id, ep: d.ep, date: today(), rewatch: was, wasWatched: was }); },
